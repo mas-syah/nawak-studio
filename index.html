@@ -36,6 +36,22 @@ main{height:calc(100dvh - 52px);display:grid;grid-template-columns:218px 1fr 246
 #desk .blue,#naming .blue{background:#087ad2;color:white;font-weight:bold}
 @media(max-width:1000px){#projectName{display:none}}
 @media(max-width:530px){#home span,header hr,header button[onclick="project.click()"]{display:none}header button{padding:6px}#desk .heading input{order:3;width:100%}}
+#brandPanel p,#assetInfo{font-size:11px;line-height:1.5;color:#bcbcc5}
+#brandPanel h3:not(:first-child){margin-top:20px}
+#brandColors{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+#brandColors>div,#brandFonts>div{display:flex;gap:6px;align-items:center}
+#brandColors button{height:29px;width:34px;border:1px solid #ffffff30}
+#brandColors input[type=text]{font:12px monospace;flex:1}
+#brandFonts select{flex:1}
+#brandFonts button{width:68px;background:#404044}
+#brandFonts button:hover{background:#535357}
+#brandFonts>div{margin:6px 0}
+#uploadAssets,#findAssets{width:100%;margin-bottom:8px}
+#assetGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#assetGrid>div{position:relative;min-width:0}
+#assetGrid button:first-child{width:100%;padding:0;overflow:hidden;text-overflow:ellipsis;font-size:11px}
+#assetGrid img{width:100%;height:84px;margin:0 0 5px;display:block;background:repeating-conic-gradient(#424244 0 25%,#38383a 0 50%) 0 / 16px 16px}
+#assetGrid button+button{position:absolute;right:3px;top:3px;background:#222d;padding:3px 6px}
 </style>
 <dialog id="desk" aria-labelledby="deskTitle">
   <div class="bar"><div class="brand" data-icon="wave"></div><b>Nawak Studio</b><em></em><i>Di browser ini</i><button id="exitDesk" aria-label="Tutup proyek">×</button></div>
@@ -56,13 +72,31 @@ main{height:calc(100dvh - 52px);display:grid;grid-template-columns:218px 1fr 246
   </form>
 </dialog>
 <header><div class=brand data-icon=wave></div><div id=menu><button data-icon=layers onclick="toggle('leftbar')"></button><button data-icon=sliders onclick="toggle('rightbar')"></button></div><b>Nawak Studio</b><button class="box" id="home" title="Proyek saya" aria-label="Proyek saya"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor"><rect x="1" y="1" width="5" height="5" rx="1"/><rect x="10" y="1" width="5" height="5" rx="1"/><rect x="1" y="10" width="5" height="5" rx="1"/><rect x="10" y="10" width="5" height="5" rx="1"/></svg><span>Proyek</span></button><span id="projectName" class="optional"></span><em></em><i id=state></i><button id=back data-icon=undo title="Urungkan (Ctrl Z)"></button><button id=forward data-icon=redo title="Ulangi (Ctrl Shift Z)"></button><hr><button onclick="project.click()">Buka</button><button class=box id=save>Simpan proyek</button><button class=blue id=png>Ekspor PNG</button></header>
-<input hidden type=file id=project accept=".json"><input hidden type=file id=photo accept="image/*">
+<input hidden type=file id=project accept=".json"><input hidden type=file id=photo accept="image/png,image/jpeg,image/webp">
 <main><nav id=leftbar><div class=panel><h3>Halaman</h3><select id=ratio><option>Instagram · 4:5</option><option>TikTok · 9:16</option></select>
 <section style="margin-top:8px;display:flex;gap:4px">
 <button class=box id=newSlide title="Tambah setelah slide aktif">+ Slide</button>
 <button class=box id=copySlide title="Duplikat slide">Salin</button>
 <button class=box id=dropSlide title="Hapus slide">Hapus</button>
-</section></div><div class=panel style="border:0;padding:9px"><button class=tab id=lt>Layers</button> <button id=at>Aset</button></div><div id=tree></div><div id=library hidden class=panel></div></nav>
+</section></div><div class=panel style="border:0;padding:9px"><button class=tab id=lt>Layers</button> <button id=at>Aset</button> <button id="brandTab">Brand Kit</button></div><div id=tree></div>
+<div id="library" hidden class="panel">
+  <button class="blue" id="uploadAssets">＋ Unggah gambar</button>
+  <input type="file" hidden multiple id="assetFiles" accept="image/png,image/jpeg,image/webp">
+  <input type="search" id="findAssets" placeholder="Cari aset…" aria-label="Cari aset">
+  <p id="assetInfo" role="status"></p>
+  <div id="assetGrid"></div>
+</div>
+<div id="brandPanel" class="panel" hidden>
+  <h3>Palet merek</h3>
+  <div id="brandColors"></div>
+  <p>Klik warna untuk menerapkannya ke layer atau latar slide.</p>
+  <h3>Tipografi</h3>
+  <div id="brandFonts"></div>
+  <h3>Panduan untuk AI</h3>
+  <textarea id="guide" aria-label="Panduan merek" maxlength="2000" rows="6" placeholder="Gaya visual, audiens, nada bahasa…"></textarea>
+  <p>Perubahan tersimpan otomatis untuk kedua format proyek ini.</p>
+</div>
+</nav>
 <div id=stage><div id=msg></div><footer><button id=minus data-icon=minus title="Perkecil"></button><button id=zoom title="Tampilkan semua (Shift 1)"></button><button id=plus data-icon=plus title="Perbesar"></button><hr><button data-icon=fit id=focusOne title="Fokus slide (Shift 2)"></button></footer>
 <div id=hint>Klik dua kali judul slide untuk fokus · Spasi + seret untuk menggeser</div>
 <div class=tools><button id=pointer class=active data-icon=pointer title="Pilih (V)"></button><button id=hand data-icon=hand title="Geser (H)"></button><hr><button id=rect data-icon=rect title="Persegi (R)"></button><button id=oval data-icon=oval title="Lingkaran (O)"></button><button id=add data-icon=text title="Teks (T)"></button><button data-icon=photo onclick="photo.click()" title="Tambah foto"></button><hr><button id=all data-icon=fit title="Tampilkan semua (Shift 1)"></button></div></div>
@@ -137,7 +171,7 @@ const MAX_SLIDES=20
 const histories=[{past:[],future:[]},{past:[],future:[]}]
 const historyForFormat=()=>histories[Number(!!offset)]
 const num=i=>String(i+1).padStart(2,'0')
-const pack=()=>({version:2,split,slides:states})
+const pack=()=>({version:2,split,slides:states,kit,assets})
 function unpack(data){
   if(Array.isArray(data)&&data.length===12)
     data={version:2,split:6,slides:data.map((v,i)=>({...v,template:i%6}))}
@@ -168,13 +202,17 @@ function remember(){
     const saved=states[offset+i]
 
     return {slide:i+1,name:names[i],revision:revisionOf(saved),width:1080,height:H(),background:a.backgroundColor,
-      layers:a.getObjects().map((o,layer)=>({layer,type:o.type,text:o.text,font_size:o.fontSize,
+      layers:a.getObjects().map((o,layer)=>({layer,type:o.type,text:o.text,font_size:o.fontSize,font:o.fontFamily,
         locked:!o.selectable,visible:o.visible,color:o.fill||o.stroke,x:o.left,y:o.top,origin:[o.originX,o.originY],
         width:o.getScaledWidth(),height:o.getScaledHeight(),angle:o.angle,opacity:o.opacity}))}
   }
   async function execute(q,manualAction=false){
     if(desk.open || busy || !c || obj()?.isEditing || drag || c._currentTransform || (!manualAction&&document.activeElement.matches('input,textarea')))
       throw Error('Editor busy')
+    if(q.op==='get_brand_kit')return kit
+    if(q.op==='update_brand_kit')return updateKit(Object.fromEntries(
+      ['heading','body','colors','guide'].filter(key=>q[key]!==undefined).map(key=>[key,q[key]])))
+    if(q.op==='list_assets')return {assets:allAssets().map(({id,name,builtin=false})=>({id,name,builtin}))}
     if(q.op==='get_canvas')return overview()
     if(['undo','redo'].includes(q.op)){
       await historyStep(q.op)
@@ -201,11 +239,26 @@ function remember(){
       await slideStep(q.op,i)
       return overview()
     }
+    if(q.op==='add_image'){
+      const item=allAssets().find(o=>o.id===q.asset_id)
+      if(!item)throw Error('Unknown asset. Call list_assets.')
+      const image=new Image()
+      image.src=item.src
+      await image.decode()
+      if(desk.open||busy||boards[i]!==a||q.revision!==revisionOf(states[offset+i])||
+        obj()?.isEditing||drag||c._currentTransform||!allAssets().some(o=>o.id===item.id))
+        throw Error('Editor changed. Inspect again.')
+      const layer=new F.Image(image,{perPixelTargetFind:true})
+      layer.scale(Math.min(650/layer.width,700/layer.height))
+      layer.set({left:(1080-layer.getScaledWidth())/2,top:(H()-layer.getScaledHeight())/2})
+      select(i);insert(layer)
+      return inspect(a,i)
+    }
     if(q.op==='add_layer'){
-      const fill=q.color??'#041c43'
+      const fill=q.color??(q.kind==='text'?(a.backgroundColor==='#ffffff'?kit.colors[1]:'#ffffff'):kit.colors[0])
       if(!/^#[0-9a-f]{6}$/i.test(fill)||!['text','rect','circle'].includes(q.kind)||
         (q.text!==undefined&&(typeof q.text!=='string'||q.text.length>1500)))throw Error('Invalid layer')
-      const layer=q.kind==='text'?text(q.text??'Teks baru',90,160,64,fill,'Lato',900):
+      const layer=q.kind==='text'?text(q.text??'Teks baru',90,160,q.role==='heading'?84:64,fill,q.role==='heading'?kit.heading:kit.body,900):
         q.kind==='rect'?new F.Rect({left:350,top:500,width:320,height:220,fill}):
         new F.Circle({left:350,top:500,radius:150,fill})
       select(i);insert(layer)
@@ -228,7 +281,8 @@ function remember(){
       const o=a.item(e.layer)
       if(!o||!o.selectable||used.has(o)) throw Error('Missing, locked or duplicate layer')
       used.add(o)
-      if((e.text!==undefined||e.font_size!==undefined)&&o.text===undefined) throw Error('Not text')
+      if(e.role&&!['heading','body'].includes(e.role))throw Error('Invalid font role')
+      if((e.role||e.text!==undefined||e.font_size!==undefined)&&o.text===undefined) throw Error('Not text')
       if(e.color&&o.type==='image') throw Error('Cannot recolor photo')
       if(e.scale&&Math.max(o.getScaledWidth(),o.getScaledHeight())*e.scale>5000) throw Error('Too large')
       return [o,e]
@@ -238,6 +292,7 @@ function remember(){
     for(const [o,e] of plan){
       for(const [key,prop] of Object.entries({text:'text',font_size:'fontSize',x:'left',y:'top',angle:'angle',opacity:'opacity'}))
         if(e[key]!==undefined)o.set(prop,e[key])
+      if(e.role)o.set('fontFamily',kit[e.role])
       if(e.color)o.set(o.fill?'fill':'stroke',e.color)
       if(e.scale)o.set({scaleX:o.scaleX*e.scale,scaleY:o.scaleY*e.scale})
       if(e.center_x){o.left+=540-o.getCenterPoint().x;if(o.text!==undefined)o.set('textAlign','center')}
@@ -286,7 +341,7 @@ async function loadProject(){
   })
   if(record.data){
     const data=unpack(record.data)
-    states=data.slides;split=data.split
+    readExtras(data);states=data.slides;split=data.split
     if(Array.isArray(record.data)&&!localStorage.getItem('whiteInnerV1'))states.forEach(whiteInner)
   }
   activeProject=record.meta||{...defaultProject}
@@ -547,19 +602,160 @@ props.innerHTML='<div class=panel><h3>'+(o?t?'Teks':o.type==='image'?'Foto':'Ben
 if(t){$('words').value=o.text;$('words').oninput=e=>change('text',e.target.value,false);$('words').onchange=commit;$('font').value=o.fontFamily;$('font').onchange=e=>change('fontFamily',e.target.value)}
 props.querySelectorAll('[data-p]').forEach(el=>el.onchange=()=>{let p=el.dataset.p,v=+el.value;if(p==='w'||p==='h'){let w=p==='w';v=Math.max(1,v)/(w?o.getScaledWidth():o.getScaledHeight())*(w?o.scaleX:o.scaleY);p=w?'scaleX':'scaleY'}if(p==='opacity')v=Math.min(1,Math.max(0,v/100));if(p==='fontSize')v=Math.max(1,Math.min(600,v));change(p,v)})
 if($('ink')){let col=o?o.fill||o.stroke:c.backgroundColor;$('ink').value=$('hex').value=col;$('ink').oninput=e=>{paint(e.target.value);$('hex').value=e.target.value};$('ink').onchange=commit;$('hex').onchange=e=>{if(/^#[a-f0-9]{6}$/i.test(e.target.value)){paint(e.target.value);commit()}else ui()}
-for(let v of ['#084ca1','#041c43','#ffb5ce','#ffbd39','#86ede1','#fff7e7']){let b=document.createElement('button');b.style.background=v;b.onclick=()=>{paint(v);commit()};$('pal').append(b)}}}
-add.onclick=()=>manual('add_layer',{kind:'text',color:c.backgroundColor==='#ffffff'?'#041c43':'#ffffff'})
-rect.onclick=()=>manual('add_layer',{kind:'rect',color:'#cccccc'})
-oval.onclick=()=>manual('add_layer',{kind:'circle',color:'#cccccc'})
-function addImg(url){F.Image.fromURL(url,o=>{o.scale(Math.min(650/o.width,700/o.height));o.set({left:200,top:350,perPixelTargetFind:true});insert(o)})}
-photo.onchange=()=>{if(!photo.files.length)return;let r=new FileReader;r.onload=()=>addImg(r.result);r.readAsDataURL(photo.files[0]);photo.value=''}
-lt.onclick=at.onclick=e=>{tree.hidden=e.target===at;library.hidden=!tree.hidden;lt.classList.toggle('tab',!tree.hidden);at.classList.toggle('tab',tree.hidden)}
+for(let v of kit.colors){let b=document.createElement('button');b.style.background=v;b.onclick=()=>{paint(v);commit()};$('pal').append(b)}}}
+add.onclick=()=>manual('add_layer',{kind:'text'})
+rect.onclick=()=>manual('add_layer',{kind:'rect'})
+oval.onclick=()=>manual('add_layer',{kind:'circle'})
+
+
+const fonts=['Dela','Lato','Arial','Georgia','Impact']
+const defaultKit=()=>({colors:['#084ca1','#041c43','#ffb5ce','#ffbd39','#86ede1','#fff7e7'],
+  heading:'Dela',body:'Lato',guide:''})
+let kit=defaultKit(),assets=[]
+const hexColor=value=>typeof value==='string'&&/^#[a-f0-9]{6}$/i.test(value)
+function validateKit(value){
+  const {colors,heading,body,guide}=value
+  if(!Array.isArray(colors)||colors.length!==6||!colors.every(hexColor)||
+    !fonts.includes(heading)||!fonts.includes(body)||typeof guide!=='string'||guide.length>2000)
+    throw Error('Invalid Brand Kit')
+  return {colors:[...colors],heading,body,guide}
+}
+function readExtras(data){
+  const next=validateKit(data.kit??defaultKit()),items=data.assets??[]
+  if(!Array.isArray(items)||new Set(items.map(o=>o.id)).size!==items.length||
+    !items.every(o=>typeof o.id==='string'&&/^[a-f0-9-]{36}$/.test(o.id)&&
+      typeof o.name==='string'&&o.name.length<=100&&typeof o.src==='string'&&
+      /^data:image\/(png|jpeg|webp);base64,/.test(o.src)))throw Error('Invalid assets')
+  kit=next;assets=items
+  $('findAssets').value=''
+  renderKit();renderAssets()
+}
+function updateKit(patch){
+  kit=validateKit({...kit,...patch})
+  renderKit();ui();persist()
+  return kit
+}
+function renderKit(){
+  const colors=$('brandColors'),types=$('brandFonts')
+  colors.replaceChildren();types.replaceChildren()
+  kit.colors.forEach((v,i)=>{
+    const row=document.createElement('div')
+    row.innerHTML='<button></button><input type="text" maxlength="7"><input type="color">'
+    const [apply,code,picker]=row.children
+    apply.style.background=v
+    apply.title='Terapkan '+v
+    apply.onclick=()=>{if(obj()?.type==='image')return notify('Pilih teks atau bentuk');paint(v);commit()}
+    code.value=picker.value=v
+    code.setAttribute('aria-label','HEX '+(i+1))
+    picker.title='Edit warna '+(i+1)
+    picker.oninput=()=>{code.value=picker.value;apply.style.background=picker.value}
+    code.onchange=picker.onchange=e=>{
+      if(!hexColor(e.target.value)){renderKit();return notify('Gunakan #RRGGBB')}
+      const colors=[...kit.colors];colors[i]=e.target.value
+      updateKit({colors})
+    }
+    colors.append(row)
+  })
+  for(const role of ['heading','body']){
+    const row=document.createElement('div'),apply=document.createElement('button'),selectFont=document.createElement('select')
+    apply.textContent=role==='heading'?'Judul':'Isi'
+    apply.style.fontFamily=kit[role]
+    apply.title='Terapkan pada teks terpilih atau buat teks'
+    apply.onclick=()=>{
+      if(obj()?.text!==undefined)change('fontFamily',kit[role])
+      else manual('add_layer',{kind:'text',role,text:role==='heading'?'Judul':'Teks baru'})
+    }
+    selectFont.setAttribute('aria-label','Font '+apply.textContent)
+    for(const font of fonts)selectFont.add(new Option(font,font))
+    selectFont.value=kit[role]
+    selectFont.onchange=()=>updateKit({[role]:selectFont.value})
+    row.append(apply,selectFont);types.append(row)
+  }
+  $('guide').value=kit.guide
+}
+let guideTimer
+function flushGuide(){
+  if(!guideTimer)return
+  clearTimeout(guideTimer);guideTimer=null;persist()
+}
+$('guide').oninput=e=>{
+  kit={...kit,guide:e.target.value}
+  clearTimeout(guideTimer)
+  guideTimer=setTimeout(flushGuide,400)
+}
+$('guide').onblur=flushGuide
+addEventListener('pagehide',flushGuide)
+const allAssets=()=>[...assets,...Object.entries(photos).map(([name,src])=>({id:'demo-'+name,name,src,builtin:true}))]
+function renderAssets(){
+  const grid=$('assetGrid'),query=$('findAssets').value.trim().toLowerCase()
+  grid.replaceChildren()
+  for(const item of allAssets().filter(o=>o.name.toLowerCase().includes(query))){
+    const cell=document.createElement('div'),place=document.createElement('button'),img=new Image()
+    img.src=item.src;img.alt=''
+    place.title='Tambahkan '+item.name
+    place.append(img,item.name)
+    place.onclick=()=>manual('add_image',{asset_id:item.id})
+    cell.append(place)
+    if(!item.builtin){
+      const remove=document.createElement('button')
+      remove.textContent='×';remove.title='Hapus dari pustaka'
+      remove.onclick=()=>{
+        if(busy||!confirm('Hapus '+item.name+' dari pustaka? Gambar pada slide tetap ada.'))return
+        assets=assets.filter(o=>o.id!==item.id)
+        renderAssets();persist()
+      }
+      cell.append(remove)
+    }
+    grid.append(cell)
+  }
+  $('assetInfo').textContent=grid.childElementCount?assets.length+' aset proyek · Klik gambar untuk menambahkannya.':'Tidak ada aset yang cocok.'
+}
+async function uploadFiles(input,place){
+  if(busy||!input.files.length)return
+  const files=Array.from(input.files),owner=states
+  input.value=''
+  let failed=0,last
+  for(const file of files){
+    try{
+      if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>12*1024*1024)throw Error()
+      const bitmap=await createImageBitmap(file)
+      const canvas=document.createElement('canvas')
+      const factor=Math.min(1,2560/Math.max(bitmap.width,bitmap.height))
+      canvas.width=Math.max(1,Math.round(bitmap.width*factor))
+      canvas.height=Math.max(1,Math.round(bitmap.height*factor))
+      canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height)
+      bitmap.close()
+      if(owner!==states)return
+      const src=canvas.toDataURL('image/webp',.94)
+      last=assets.find(o=>o.src===src)
+      if(!last){
+        last={id:newId(),name:file.name.slice(0,100),src}
+        assets.unshift(last)
+      }
+    }catch{failed++}
+  }
+  $('findAssets').value=''
+  renderAssets();persist()
+  if(place&&last)manual('add_image',{asset_id:last.id})
+  if(failed)notify('Gagal mengunggah '+failed+' gambar. PNG, JPEG atau WebP hingga 12 MB.')
+}
+$('uploadAssets').onclick=()=>$('assetFiles').click()
+$('findAssets').oninput=renderAssets
+$('assetFiles').onchange=e=>uploadFiles(e.target,false)
+photo.onchange=e=>uploadFiles(e.target,true)
+for(const [button,panel] of [[lt,tree],[at,library],[$('brandTab'),$('brandPanel')]]){
+  button.onclick=()=>{
+    for(const tab of [lt,at,$('brandTab')])tab.classList.toggle('tab',tab===button)
+    for(const view of [tree,library,$('brandPanel')])view.hidden=view!==panel
+  }
+}
+
 function download(url,name){let a=document.createElement('a');a.href=url;a.download=name;a.click()}
 function file(data,name){let u=URL.createObjectURL(new Blob([data]));download(u,name);setTimeout(()=>URL.revokeObjectURL(u),30000)}
 function output(fmt){if(busy)return;c.discardActiveObject();let name='Nawak-'+H()+'-'+num(k)+'.'+fmt.toLowerCase();c.setDimensions({width:1080,height:H()});c.setZoom(1);try{if(fmt==='SVG'){let svg=c.toSVG();file(svg.replace('<defs>','<defs><style>'+document.querySelector('style').textContent.split('*{box')[0]+'</style>'),name)}else download(c.toDataURL({format:fmt==='PNG'?'png':'jpeg',quality:1}),name)}finally{layout()}}
 png.onclick=()=>output('PNG')
 save.onclick=()=>{c.discardActiveObject();file(JSON.stringify(pack()),activeProject.name.replace(/[^a-zA-Z0-9 _-]/g,'_')+'.json')}
-project.onchange=async()=>{try{let data=unpack(JSON.parse(await project.files[0].text()));if(!data.slides.every(v=>v.objects.every(o=>['image','i-text','textbox','rect','circle','path'].includes(o.type)&&(!o.src||o.src.startsWith('data:image/')))))throw Error();if(!confirm('Ganti proyek aktif dengan file ini?'))return;if(busy)return;await window.disconnectProject?.();states=data.slides;split=data.split;offset=ratio.selectedIndex*split;k=0;histories.forEach(h=>h.past.length=h.future.length=0);await loadAll();persist()}catch{notify('File proyek tidak valid')}project.value=''}
+project.onchange=async()=>{try{let data=unpack(JSON.parse(await project.files[0].text()));if(!data.slides.every(v=>v.objects.every(o=>['image','i-text','textbox','rect','circle','path'].includes(o.type)&&(!o.src||o.src.startsWith('data:image/')))))throw Error();if(!confirm('Ganti proyek aktif dengan file ini?'))return;if(busy)return;await window.disconnectProject?.();readExtras(data);states=data.slides;split=data.split;offset=ratio.selectedIndex*split;k=0;histories.forEach(h=>h.past.length=h.future.length=0);await loadAll();persist()}catch{notify('File proyek tidak valid')}project.value=''}
 onkeydown=e=>{if(desk.open||busy||obj()?.isEditing||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;let a=e.key.toLowerCase(),ctrl=e.metaKey||e.ctrlKey
 if(ctrl){if(!['z','y','s','c','v','d'].includes(a))return;e.preventDefault();if(a==='s')save.click();if(a==='z'||a==='y')(a==='y'||e.shiftKey?forward:back).click();if(a==='c')clip=obj();if(a==='v'&&clip)duplicate(clip);if(a==='d')duplicate();return}
 if(a===' '){space=true;mode(pan);e.preventDefault()}else if(e.code==='Digit1'&&e.shiftKey)fitAll();else if(e.code==='Digit2'&&e.shiftKey)focusSlide();else if(a==='delete'||a==='backspace')removeObj();else if(a==='escape'){mode(false);c.discardActiveObject().requestRenderAll()}else if(a.startsWith('arrow')&&obj()){e.preventDefault();let p=/left|right/.test(a)?'left':'top';change(p,obj()[p]+(/left|up/.test(a)?-1:1)*(e.shiftKey?10:1))}else ({v:pointer,h:hand,t:add,r:rect,o:oval,'+':plus,'-':minus})[a]?.click()}
@@ -568,8 +764,8 @@ function initialSlides(){return Array.from({length:12},(_,j)=>({...whiteInner(ma
 async function init(){
 F.Object.NUM_FRACTION_DIGITS=5
 Object.assign(F.Object.prototype,{cornerColor:'#fff',cornerStrokeColor:'#0c8ce9',borderColor:'#0c8ce9',transparentCorners:false,cornerSize:8})
-await Promise.all([document.fonts.load('32px Dela'),document.fonts.load('32px Lato'),...Object.entries(photos).map(([id,url])=>{let im=pics[id]=new Image;im.src=url;im.onclick=()=>addImg(url);library.append(im);return im.decode()})])
-states=initialSlides()
+await Promise.all([document.fonts.load('32px Dela'),document.fonts.load('32px Lato'),...Object.entries(photos).map(([id,url])=>{let im=pics[id]=new Image;im.src=url;return im.decode()})])
+states=initialSlides();renderKit();renderAssets()
 try{await loadProject()}catch{db=null;state.textContent='Simpan JSON'}
 await loadAll();onresize=fitAll
 if(db){
@@ -593,8 +789,8 @@ if(location.hostname.endsWith('.github.io')){
 init()
 if(location.hostname.endsWith(".github.io")||location.origin==="http://127.0.0.1:8098"){
   const script=document.createElement("script")
-  script.src="./remote/client.js?v=21"
-  script.onload=()=>{const b=document.createElement("script");b.dataset.remote="";b.src="./bridge.js?v=21";document.head.append(b)}
+  script.src="./remote/client.js?v=22"
+  script.onload=()=>{const b=document.createElement("script");b.dataset.remote="";b.src="./bridge.js?v=22";document.head.append(b)}
   document.head.append(script)
 }
 </script></html><!--Copyright (c) 2008-2015 Printio (Juriy Zaytsev, Maxim Chernyak)

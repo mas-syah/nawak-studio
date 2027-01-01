@@ -5,7 +5,7 @@ function startRemote(button,execute){
     <style>dialog[data-mcp] input{display:block;width:100%;background:#111;color:white;padding:10px;border:1px solid #555;margin:8px 0}dialog[data-mcp] button{padding:9px 13px;margin:10px 6px 0 0;border-radius:6px;background:#444;color:white}dialog[data-mcp] button.primary{background:#146bd1}</style>
     <strong style="font-size:18px">Remote MCP</strong>
     <section>
-      <p>Gunakan Worker tepercaya. Server dan agen dapat membaca, mengedit, dan mengekspor semua slide pada format aktif.</p>
+      <p>Gunakan Worker tepercaya. Server dan agen dapat membaca, mengedit, dan mengekspor slide pada format aktif, mengubah Brand Kit dan memakai aset proyek.</p>
       <label>URL Worker<input placeholder="https://nawak-studio.…workers.dev" autocomplete="off"></label>
     </section>
     <section hidden>

@@ -6,6 +6,23 @@ Coba edit karosel dan ekspor PNG langsung di browser tanpa instalasi. Draf tersi
 
 [Prompt Codex](#instalasi-otomatis-dengan-codex) · [Prompt Google Antigravity](#instalasi-otomatis-dengan-google-antigravity) · [Panduan manual Antigravity](ANTIGRAVITY.md) · [Lisensi MIT](LICENSE)
 
+## Brand Kit dan Aset · v2.2
+
+Pilih **Brand Kit** di panel kiri. Atur enam warna lewat kode HEX atau pemilih warna. Klik contoh warna di sebelah kiri untuk mewarnai teks, bentuk, atau latar slide. Pilih font lalu klik **Judul** atau **Isi** untuk menerapkannya pada teks terpilih atau membuat teks baru. Tulis panduan merek agar agen bisa membacanya. Perubahan pengaturan tidak mengubah desain lama secara otomatis.
+
+Buka **Aset → Unggah gambar** untuk menyimpan beberapa PNG, JPEG, atau WebP (maksimal 12 MB per gambar). Editor mengonversi gambar ke WebP dengan sisi terpanjang maksimal 2560 piksel. Cari gambar berdasarkan nama lalu klik untuk memasukkannya. Menghapus gambar dari pustaka mempertahankan salinan pada slide.
+
+Brand Kit dan gambar unggahan tersimpan di proyek untuk kedua format, termasuk saat diduplikasi atau dicadangkan sebagai JSON. Riwayat undo berlaku untuk perubahan slide. Perubahan pengaturan merek dan pustaka berada di luar riwayat ini. Ukuran JSON bertambah sesuai gambar yang digunakan. Hanya hubungkan agen tepercaya karena agen bisa mengubah panduan dan memasukkan aset ke slide untuk dirender.
+
+**Contoh prompt untuk agen**
+
+> Baca get_brand_kit dan list_assets. Gunakan font judul dan palet proyek untuk membuat slide baru setelah slide pertama. Masukkan logo dari pustaka jika tersedia, lalu tunjukkan pratinjaunya.
+
+- `get_brand_kit()` membaca colors, heading, body dan guide. Gunakan `update_brand_kit` untuk mengubah satu atau beberapa nilai. Warna berupa enam kode HEX dan panduan maksimal 2000 karakter.
+- `list_assets()` menampilkan ID dan nama. `add_image(slide, revision, asset_id)` memasukkan gambar ke tengah slide.
+- `add_layer` dan perubahan teks di `edit_slide` menerima `role` bernilai `heading` atau `body`.
+- Jalankan `python test_brand.py` dengan server uji yang sama seperti pengujian dashboard.
+
 ## Proyek saya · v2.1
 
 Klik **Proyek** di kiri atas untuk mencari, membuka, mengganti nama, atau menduplikasi proyek. Kartu menampilkan hingga dua slide dari format yang terakhir disimpan. Klik **+ Proyek baru** untuk memilih kanvas kosong atau templat Freedive. Buka proyek lain dulu sebelum menghapus proyek yang aktif.

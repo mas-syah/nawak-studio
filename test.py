@@ -40,6 +40,14 @@ async def test():
         created = await client.call_tool('create_slide',dict(slide=1,revision=canvas['slides'][0]['revision']))
         assert len(created.structuredContent['slides'])==7
         assert len((await client.call_tool('undo',{})).structuredContent['slides'])==6
+        kit = (await client.call_tool('get_brand_kit',{})).structuredContent
+        assert len(kit['colors'])==6
+        changed = await client.call_tool('update_brand_kit',{'body':'Georgia'})
+        assert changed.structuredContent['body']=='Georgia'
+        items = (await client.call_tool('list_assets',{})).structuredContent['assets']
+        rev = (await run('inspect_slide')).structuredContent['revision']
+        placed = await run('add_image',revision=rev,asset_id=items[0]['id'])
+        assert placed.structuredContent['layers'][-1]['type']=='image'
         await p.get_by_text('Putus MCP').click()
         await browser.close()
         print('OK')

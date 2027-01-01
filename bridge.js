@@ -32,7 +32,7 @@
   }
   button.onclick=async()=>{
     if(token){post('disconnect').catch(()=>{});off();return}
-    if(!confirm('Izinkan agen MCP lokal membaca, mengubah dan mengekspor slide pada format aktif hingga koneksi diputus?'))return
+    if(!confirm('Izinkan agen MCP lokal membaca, mengubah dan mengekspor slide pada format aktif, mengubah Brand Kit dan memakai aset proyek hingga koneksi diputus?'))return
     try{token=(await post('connect')).token;button.textContent='Putus MCP';button.className='blue';poll(token)}
     catch(err){notify(err.message)}
   }
