@@ -6,6 +6,16 @@ Coba edit karosel dan ekspor PNG langsung di browser tanpa instalasi. Draf tersi
 
 [Prompt Codex](#instalasi-otomatis-dengan-codex) · [Prompt Google Antigravity](#instalasi-otomatis-dengan-google-antigravity) · [Panduan manual Antigravity](ANTIGRAVITY.md) · [Lisensi MIT](LICENSE)
 
+## Proyek saya · v2.1
+
+Klik **Proyek** di kiri atas untuk mencari, membuka, mengganti nama, atau menduplikasi proyek. Kartu menampilkan hingga dua slide dari format yang terakhir disimpan. Klik **+ Proyek baru** untuk memilih kanvas kosong atau templat Freedive. Buka proyek lain dulu sebelum menghapus proyek yang aktif.
+
+Editor membuka kembali proyek terakhir di tab tersebut. Draf lama muncul sebagai *Freedive untuk pemula*. Proyek disimpan di IndexedDB pada browser dan alamat situs yang digunakan. Gunakan **Simpan proyek** untuk mencadangkan JSON sebelum menghapus data browser. Tombol **Buka** mengimpor JSON ke proyek aktif, jadi buat proyek kosong dulu jika ingin mempertahankan proyek sebelumnya.
+
+Berpindah proyek memuat ulang editor, mengosongkan riwayat undo dan memutus koneksi MCP. Hubungkan kembali agen hanya jika ingin memberinya akses ke proyek baru. Pengelolaan daftar proyek hanya tersedia di antarmuka editor.
+
+Untuk uji dashboard, jalankan `python -m http.server 8129 --bind 127.0.0.1` dari root repo lalu `python test_projects.py` di terminal lain dengan Playwright dan Chromium.
+
 ## Remote MCP tanpa instalasi lokal
 
 1. Buka [live demo](https://mas-syah.github.io/nawak-studio/) dan klik **Hubungkan MCP**.

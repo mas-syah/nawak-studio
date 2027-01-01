@@ -24,6 +24,12 @@
       setTimeout(()=>poll(id),350)
     }catch(err){if(token===id){off();notify(err.message)}}
   }
+  window.disconnectProject=async()=>{
+    if(!token)return
+    const pending=post('disconnect')
+    off()
+    await pending.catch(()=>{})
+  }
   button.onclick=async()=>{
     if(token){post('disconnect').catch(()=>{});off();return}
     if(!confirm('Izinkan agen MCP lokal membaca, mengubah dan mengekspor slide pada format aktif hingga koneksi diputus?'))return

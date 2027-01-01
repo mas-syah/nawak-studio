@@ -29,7 +29,7 @@ async def main():
             assert (await http.post(url,headers=headers,json=request)).status_code==409
             return page,client,{**headers,'Mcp-Session-Id':sid()}
         page,a,ha = await connect()
-        _,b,hb = await connect()
+        second,b,hb = await connect()
         async def inspect(client):
             result = await client.call_tool('inspect_slide',{'slide':1})
             return json.loads(result.content[0].text)
@@ -67,6 +67,13 @@ async def main():
         await page.locator('dialog .primary').click()
         await asyncio.sleep(.2)
         assert (await http.delete(url,headers=ha)).status_code==401
+        await second.click('#home')
+        await second.click('#makeProject')
+        await second.fill('#nameField','Proyek lain')
+        await second.click('#acceptName')
+        await second.wait_for_selector('#projectName:has-text("Proyek lain")')
+        await asyncio.sleep(.5)
+        assert (await http.delete(url,headers=hb)).status_code==401
         print('PASS')
 
 asyncio.run(main())

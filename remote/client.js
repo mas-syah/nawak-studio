@@ -79,5 +79,6 @@ function startRemote(button,execute){
       }
     }
   }
-  addEventListener('pagehide',()=>reset(''))
+  window.disconnectProject=()=>reset('')
+  addEventListener('pagehide',window.disconnectProject)
 }

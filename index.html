@@ -8,8 +8,54 @@ main{height:calc(100dvh - 52px);display:grid;grid-template-columns:218px 1fr 246
 .tools,footer{position:absolute;border:1px solid #484848;box-shadow:0 4px 16px #0005;border-radius:13px;padding:6px;gap:3px;z-index:1}.tools{bottom:22px;left:50%;transform:translateX(-50%)}.tools button{padding:10px}.tools svg{width:19px;height:19px}footer{right:14px;top:14px;border-radius:9px;padding:3px}footer button{padding:6px}#zoom{min-width:52px}hr{border:0;border-left:1px solid #555;height:20px;margin:0 4px}.hand .frame{pointer-events:none}#stage.hand{cursor:grab}.row{padding:2px 6px;height:30px;border-radius:5px;cursor:pointer}.row:hover{background:#373737}.row.sel,.row.sel:hover{background:#164568}.row span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row button{padding:4px}.row svg{width:14px;height:14px;color:#bbb}.sub{padding-left:21px}.sub button{opacity:.25}.sub:hover button,.sub .fixed{opacity:1}#tree{padding:0 7px 16px}#pal button{height:22px;border:1px solid #ffffff26}#msg{position:absolute;left:50%;transform:translateX(-50%);top:18px;white-space:nowrap;background:#333;padding:10px;border-radius:8px;z-index:3}#msg:empty{display:none}#hint{position:absolute;bottom:87px;width:100%;text-align:center;color:#aaa;pointer-events:none;font-size:11px}.tab{background:#444;font-weight:bold}#library img{width:48%;height:95px;object-fit:contain;background:#393939;margin:1%;padding:5px;cursor:pointer;border-radius:7px}#library img:hover{outline:1px solid #219fff}#menu{display:none}
 @media(max-width:980px){main{grid-template-columns:174px 1fr 208px}.optional{display:none}}
 @media(max-width:760px){main{display:block}#stage{height:100%}nav,aside{position:absolute;top:52px;bottom:0;width:235px;display:none}aside{right:0}.open{display:block}#menu{display:flex}header{padding:0 5px;gap:1px}header b,.brand,#state,#save{display:none}.tools button{padding:8px}}
+#projectName{max-width:16vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#home{display:flex;align-items:center;gap:6px}
+#desk,#naming{color:#eee;background:#1c1c1e;border:1px solid #444;border-radius:16px;padding:0}
+#desk{width:min(1100px,96vw);height:min(760px,94dvh)}
+#desk::backdrop,#naming::backdrop{background:#050507b8}
+#desk .bar{display:flex;align-items:center;gap:10px;padding:15px 22px;border-bottom:1px solid #373739;background:#252527;position:sticky;top:0;z-index:1}
+#desk .bar button{font-size:18px}
+#desk .inside{padding:clamp(16px,4vw,40px)}
+#desk h1{font-size:26px;letter-spacing:-.9px;margin:0 auto 0 0}
+#desk .heading{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:24px}
+#desk .heading>*{padding:11px 14px}
+#desk .heading h1{padding:0}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(256px,100%),1fr));gap:20px}
+#cards article{min-width:0;border:1px solid #414144;border-radius:12px;overflow:hidden;background:#28282b}
+#cards article:hover,#cards article.current{border-color:#45aaff}
+#cards .openCard{display:block;width:100%;padding:0;text-align:left}
+#cards .preview{display:flex;align-items:center;justify-content:center;gap:10px;height:185px;background:radial-gradient(#ffffff10 1px,transparent 1px) 0 0/14px 14px,#343438}
+#cards img{height:144px;max-width:48%;object-fit:contain;box-shadow:0 5px 14px #0005}
+#cards strong,#cards small{display:block;overflow:hidden;text-overflow:ellipsis;margin:14px 14px 0;font-size:14px}
+#cards small{font-size:12px;margin:7px 14px 12px;color:#bcbcc4}
+#cards .actions{display:flex;align-items:center;gap:3px;border-top:1px solid #39393c;padding:5px;color:#ccc}
+#cards .actions button:last-child{color:#ffa8a8;margin-left:auto}
+#naming{width:min(380px,94vw);padding:22px}
+#naming h2{margin-top:0}
+#naming input{width:100%;padding:12px;margin:8px 0 20px}
+#desk .blue,#naming .blue{background:#087ad2;color:white;font-weight:bold}
+@media(max-width:1000px){#projectName{display:none}}
+@media(max-width:530px){#home span,header hr,header button[onclick="project.click()"]{display:none}header button{padding:6px}#desk .heading input{order:3;width:100%}}
 </style>
-<header><div class=brand data-icon=wave></div><div id=menu><button data-icon=layers onclick="toggle('leftbar')"></button><button data-icon=sliders onclick="toggle('rightbar')"></button></div><b>Nawak Studio</b><i class=optional>　/　</i><span class=optional>Freedive untuk pemula</span><em></em><i id=state></i><button id=back data-icon=undo title="Urungkan (Ctrl Z)"></button><button id=forward data-icon=redo title="Ulangi (Ctrl Shift Z)"></button><hr><button onclick="project.click()">Buka</button><button class=box id=save>Simpan proyek</button><button class=blue id=png>Ekspor PNG</button></header>
+<dialog id="desk" aria-labelledby="deskTitle">
+  <div class="bar"><div class="brand" data-icon="wave"></div><b>Nawak Studio</b><em></em><i>Di browser ini</i><button id="exitDesk" aria-label="Tutup proyek">×</button></div>
+  <div class="inside">
+    <div class="heading"><h1 id="deskTitle">Proyek saya</h1><input id="searchProjects" type="search" placeholder="Cari proyek…" aria-label="Cari proyek"><button class="blue" id="makeProject">+ Proyek baru</button></div>
+    <p id="deskStatus" role="status"></p>
+    <div id="cards"></div>
+  </div>
+</dialog>
+<dialog id="naming">
+  <form id="nameForm">
+    <h2 id="nameTitle"></h2>
+    <div>Nama proyek</div><input id="nameField" aria-label="Nama proyek" maxlength="64" required>
+    <div id="templateChoice" style="margin-bottom:18px">Mulai dari
+      <select id="projectTemplate" style="margin-top:8px"><option value="blank">Kanvas kosong</option><option value="demo">Freedive untuk pemula · 6 slide</option></select>
+    </div>
+    <div style="text-align:right"><button type="button" id="cancelName">Batal</button> <button class="blue" id="acceptName">Simpan</button></div>
+  </form>
+</dialog>
+<header><div class=brand data-icon=wave></div><div id=menu><button data-icon=layers onclick="toggle('leftbar')"></button><button data-icon=sliders onclick="toggle('rightbar')"></button></div><b>Nawak Studio</b><button class="box" id="home" title="Proyek saya" aria-label="Proyek saya"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor"><rect x="1" y="1" width="5" height="5" rx="1"/><rect x="10" y="1" width="5" height="5" rx="1"/><rect x="1" y="10" width="5" height="5" rx="1"/><rect x="10" y="10" width="5" height="5" rx="1"/></svg><span>Proyek</span></button><span id="projectName" class="optional"></span><em></em><i id=state></i><button id=back data-icon=undo title="Urungkan (Ctrl Z)"></button><button id=forward data-icon=redo title="Ulangi (Ctrl Shift Z)"></button><hr><button onclick="project.click()">Buka</button><button class=box id=save>Simpan proyek</button><button class=blue id=png>Ekspor PNG</button></header>
 <input hidden type=file id=project accept=".json"><input hidden type=file id=photo accept="image/*">
 <main><nav id=leftbar><div class=panel><h3>Halaman</h3><select id=ratio><option>Instagram · 4:5</option><option>TikTok · 9:16</option></select>
 <section style="margin-top:8px;display:flex;gap:4px">
@@ -127,7 +173,7 @@ function remember(){
         width:o.getScaledWidth(),height:o.getScaledHeight(),angle:o.angle,opacity:o.opacity}))}
   }
   async function execute(q,manualAction=false){
-    if(busy || !c || obj()?.isEditing || drag || c._currentTransform || (!manualAction&&document.activeElement.matches('input,textarea')))
+    if(desk.open || busy || !c || obj()?.isEditing || drag || c._currentTransform || (!manualAction&&document.activeElement.matches('input,textarea')))
       throw Error('Editor busy')
     if(q.op==='get_canvas')return overview()
     if(['undo','redo'].includes(q.op)){
@@ -200,7 +246,196 @@ function remember(){
     commit();notify('MCP · '+names[i]+' diperbarui')
     return inspect(a,i)
   }
-function persist(){if(!db)return;let tr=db.transaction('files','readwrite');tr.objectStore('files').put(pack(),'draft');tr.oncomplete=()=>state.textContent='Tersimpan lokal';tr.onabort=()=>state.textContent='Simpan JSON'}
+const desk=$('desk'), naming=$('naming')
+const newId=()=>crypto.randomUUID()
+const defaultProject={id:'draft',name:'Freedive untuk pemula'}
+let activeProject={...defaultProject}, lastSave=Promise.resolve(true), catalog=[]
+function storage(mode,task){
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction('files',mode),store=tx.objectStore('files')
+    let result,problem
+    tx.oncomplete=()=>resolve(result)
+    tx.onabort=()=>reject(problem||tx.error)
+    const run=fn=>{try{fn()}catch(e){problem=e;tx.abort()}}
+    const read=(key,then)=>{
+      const req=store.get(key)
+      req.onsuccess=()=>run(()=>then(req.result))
+    }
+    run(()=>task(store,read,value=>result=value))
+  })
+}
+async function loadProject(){
+  db=await new Promise((resolve,reject)=>{
+    const req=indexedDB.open('NawakCommunity',1)
+    req.onupgradeneeded=()=>req.result.createObjectStore('files')
+    req.onerror=()=>reject(req.error)
+    req.onsuccess=()=>resolve(req.result)
+  })
+  const id=sessionStorage.getItem('nawak.current')||localStorage.getItem('nawak.last')||'draft'
+  const record=await storage('readonly',(store,read,done)=>{
+    const get=key=>read(key,data=>{
+      if(!data&&key!=='draft')return get('draft')
+      if(!data){
+        const first=store.get(IDBKeyRange.bound('meta:','meta:\uffff'))
+        first.onsuccess=()=>first.result?get(first.result.id):done({})
+        return
+      }
+      read('meta:'+key,meta=>done({data,meta}))
+    })
+    get(id)
+  })
+  if(record.data){
+    const data=unpack(record.data)
+    states=data.slides;split=data.split
+    if(Array.isArray(record.data)&&!localStorage.getItem('whiteInnerV1'))states.forEach(whiteInner)
+  }
+  activeProject=record.meta||{...defaultProject}
+  offset=activeProject.vertical?split:0
+  $('projectName').textContent=activeProject.name
+  sessionStorage.setItem('nawak.current',activeProject.id)
+  localStorage.setItem('nawak.last',activeProject.id)
+  localStorage.setItem('whiteInnerV1','1')
+}
+function cover(board){
+  const canvas=document.createElement('canvas')
+  canvas.width=216;canvas.height=H()/5
+  const ctx=canvas.getContext('2d')
+  ctx.scale(.2,.2)
+  ctx.fillStyle=board.backgroundColor||'#fff'
+  ctx.fillRect(0,0,1080,H())
+  for(const layer of board.getObjects())layer.render(ctx)
+  return canvas.toDataURL('image/webp',.85)
+}
+function persist(){
+  if(!db)return
+  const prev=activeProject
+  const meta={...prev,version:newId(),updated:Date.now(),ig:split,tt:states.length-split,vertical:!!offset}
+  try{meta.covers=boards.slice(0,2).map(cover)}catch{meta.covers=[]}
+  const data=pack()
+  activeProject=meta
+  state.textContent='Menyimpan…'
+  lastSave=storage('readwrite',(store,read)=>{
+    read('meta:'+meta.id,current=>{
+      if(current?.version!==prev.version)throw Error('conflict')
+      store.put(data,meta.id)
+      store.put(meta,'meta:'+meta.id)
+    })
+  }).then(()=>{
+    if(activeProject===meta)state.textContent='Tersimpan lokal'
+    return true
+  }).catch(e=>{
+    state.textContent='Simpan JSON'
+    notify(e?.message==='conflict'?'Proyek berubah di tab lain. Simpan JSON sebelum memuat ulang.':'Penyimpanan gagal. Simpan JSON.')
+    return false
+  })
+}
+async function listProjects(){
+  catalog=await storage('readonly',(store,read,done)=>{
+    const req=store.getAll(IDBKeyRange.bound('meta:','meta:\uffff'))
+    req.onsuccess=()=>done(req.result.sort((a,b)=>b.updated-a.updated))
+  })
+  drawProjects()
+}
+function drawProjects(){
+  const query=$('searchProjects').value.trim().toLowerCase()
+  const cards=$('cards')
+  cards.replaceChildren()
+  for(const item of catalog.filter(o=>o.name.toLowerCase().includes(query))){
+    const card=document.createElement('article')
+    const current=item.id===activeProject.id
+    if(current)card.className='current'
+    card.innerHTML='<button class="openCard"><div class="preview"></div><strong></strong><small></small></button><div class="actions"><button>Ubah nama</button><button>Duplikat</button><button>Hapus</button></div>'
+    for(const src of item.covers){
+      const img=new Image()
+      img.alt='';img.src=src
+      card.querySelector('.preview').append(img)
+    }
+    card.querySelector('strong').textContent=item.name
+    const date=new Date(item.updated).toLocaleDateString('id-ID',{day:'numeric',month:'short'})
+    card.querySelector('small').textContent=(current?'Aktif  ·  ':'')+'IG '+item.ig+'  ·  TikTok '+item.tt+'  ·  '+date
+    const [open,rename,copy,del]=card.querySelectorAll('button')
+    open.onclick=()=>current?desk.close():switchProject(item.id)
+    rename.onclick=()=>editName('rename',item)
+    copy.onclick=()=>editName('copy',item)
+    del.disabled=current
+    if(current)del.title='Buka proyek lain sebelum menghapus'
+    del.onclick=async()=>{
+      if(!confirm('Hapus permanen proyek “'+item.name+'” dari browser ini?'))return
+      try{
+        await updateRecord(item,(store)=>{store.delete(item.id);store.delete('meta:'+item.id)})
+        await listProjects()
+      }catch{deskError()}
+    }
+    cards.append(card)
+  }
+  $('deskStatus').textContent=cards.childElementCount?'':'Tidak ada proyek yang cocok.'
+}
+function deskError(){$('deskStatus').textContent='Proyek gagal disimpan atau sudah berubah. Muat ulang untuk memeriksa.'}
+function updateRecord(item,action){
+  return storage('readwrite',(store,read)=>read('meta:'+item.id,meta=>{
+    if(meta?.version!==item.version)throw Error('conflict')
+    action(store,read)
+  }))
+}
+async function switchProject(id){
+  if(busy||!await lastSave)return
+  busy=true
+  try{
+    await window.disconnectProject?.()
+    localStorage.setItem('nawak.last',id)
+    sessionStorage.setItem('nawak.current',id)
+    location.reload()
+  }catch{busy=false;deskError()}
+}
+function editName(mode,item){
+  const field=$('nameField'),submit=$('acceptName')
+  $('nameTitle').textContent=({new:'Proyek baru',copy:'Duplikat proyek',rename:'Ubah nama'})[mode]
+  field.value=mode==='new'?'':mode==='copy'?item.name.slice(0,55)+' (salin)':item.name
+  submit.textContent=mode==='rename'?'Simpan':'Buat proyek'
+  $('templateChoice').hidden=mode!=='new'
+  $('projectTemplate').value='blank'
+  naming.showModal();field.focus();field.select()
+  $('nameForm').onsubmit=async e=>{
+    e.preventDefault()
+    const name=field.value.trim()
+    if(!name){field.focus();return}
+    submit.disabled=true
+    try{
+      const id=mode==='rename'?item.id:newId()
+      const meta={...(item||{ig:1,tt:1,covers:[]}),name,id,updated:Date.now(),version:newId()}
+      if(mode==='new'){
+        const blank=()=>({objects:[],background:'#ffffff'})
+        const demo=$('projectTemplate').value==='demo'
+        const slides=demo?initialSlides():[blank(),blank()]
+        meta.ig=meta.tt=slides.length/2
+        await storage('readwrite',store=>{
+          store.add({version:2,split:meta.ig,slides},id)
+          store.add(meta,'meta:'+id)
+        })
+      }else await updateRecord(item,(store,read)=>{
+        if(mode==='copy')read(item.id,data=>store.add(data,id))
+        store.put(meta,'meta:'+id)
+      })
+      naming.close()
+      if(mode==='new')return await switchProject(id)
+      if(id===activeProject.id){activeProject=meta;$('projectName').textContent=name}
+      await listProjects()
+    }catch{naming.close();deskError()}
+    finally{submit.disabled=false}
+  }
+}
+$('home').onclick=async()=>{
+  if(busy)return
+  if(!db||!await lastSave)return notify('Simpan JSON dan muat ulang sebelum berpindah proyek.')
+  desk.showModal()
+  $('searchProjects').value=''
+  try{await listProjects()}catch{deskError()}
+}
+$('exitDesk').onclick=()=>desk.close()
+$('cancelName').onclick=()=>naming.close()
+$('searchProjects').oninput=drawProjects
+$('makeProject').onclick=()=>editName('new')
+
 function commit(){
   if(busy)return
   remember()
@@ -323,19 +558,24 @@ function download(url,name){let a=document.createElement('a');a.href=url;a.downl
 function file(data,name){let u=URL.createObjectURL(new Blob([data]));download(u,name);setTimeout(()=>URL.revokeObjectURL(u),30000)}
 function output(fmt){if(busy)return;c.discardActiveObject();let name='Nawak-'+H()+'-'+num(k)+'.'+fmt.toLowerCase();c.setDimensions({width:1080,height:H()});c.setZoom(1);try{if(fmt==='SVG'){let svg=c.toSVG();file(svg.replace('<defs>','<defs><style>'+document.querySelector('style').textContent.split('*{box')[0]+'</style>'),name)}else download(c.toDataURL({format:fmt==='PNG'?'png':'jpeg',quality:1}),name)}finally{layout()}}
 png.onclick=()=>output('PNG')
-save.onclick=()=>{c.discardActiveObject();file(JSON.stringify(pack()),'Nawak.json')}
-project.onchange=async()=>{try{let data=unpack(JSON.parse(await project.files[0].text()));if(!data.slides.every(v=>v.objects.every(o=>['image','i-text','textbox','rect','circle','path'].includes(o.type)&&(!o.src||o.src.startsWith('data:image/')))))throw Error();if(!confirm('Ganti proyek aktif dengan file ini?'))return;if(busy)return;states=data.slides;split=data.split;offset=ratio.selectedIndex*split;k=0;histories.forEach(h=>h.past.length=h.future.length=0);await loadAll();persist()}catch{notify('File proyek tidak valid')}project.value=''}
-onkeydown=e=>{if(busy||obj()?.isEditing||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;let a=e.key.toLowerCase(),ctrl=e.metaKey||e.ctrlKey
+save.onclick=()=>{c.discardActiveObject();file(JSON.stringify(pack()),activeProject.name.replace(/[^a-zA-Z0-9 _-]/g,'_')+'.json')}
+project.onchange=async()=>{try{let data=unpack(JSON.parse(await project.files[0].text()));if(!data.slides.every(v=>v.objects.every(o=>['image','i-text','textbox','rect','circle','path'].includes(o.type)&&(!o.src||o.src.startsWith('data:image/')))))throw Error();if(!confirm('Ganti proyek aktif dengan file ini?'))return;if(busy)return;await window.disconnectProject?.();states=data.slides;split=data.split;offset=ratio.selectedIndex*split;k=0;histories.forEach(h=>h.past.length=h.future.length=0);await loadAll();persist()}catch{notify('File proyek tidak valid')}project.value=''}
+onkeydown=e=>{if(desk.open||busy||obj()?.isEditing||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;let a=e.key.toLowerCase(),ctrl=e.metaKey||e.ctrlKey
 if(ctrl){if(!['z','y','s','c','v','d'].includes(a))return;e.preventDefault();if(a==='s')save.click();if(a==='z'||a==='y')(a==='y'||e.shiftKey?forward:back).click();if(a==='c')clip=obj();if(a==='v'&&clip)duplicate(clip);if(a==='d')duplicate();return}
 if(a===' '){space=true;mode(pan);e.preventDefault()}else if(e.code==='Digit1'&&e.shiftKey)fitAll();else if(e.code==='Digit2'&&e.shiftKey)focusSlide();else if(a==='delete'||a==='backspace')removeObj();else if(a==='escape'){mode(false);c.discardActiveObject().requestRenderAll()}else if(a.startsWith('arrow')&&obj()){e.preventDefault();let p=/left|right/.test(a)?'left':'top';change(p,obj()[p]+(/left|up/.test(a)?-1:1)*(e.shiftKey?10:1))}else ({v:pointer,h:hand,t:add,r:rect,o:oval,'+':plus,'-':minus})[a]?.click()}
 onkeyup=e=>{if(e.key===' '){space=false;mode(pan)}};onblur=()=>{space=false;drag=null;mode(pan)}
+function initialSlides(){return Array.from({length:12},(_,j)=>({...whiteInner(make(j),j),template:j%6}))}
 async function init(){
 F.Object.NUM_FRACTION_DIGITS=5
 Object.assign(F.Object.prototype,{cornerColor:'#fff',cornerStrokeColor:'#0c8ce9',borderColor:'#0c8ce9',transparentCorners:false,cornerSize:8})
 await Promise.all([document.fonts.load('32px Dela'),document.fonts.load('32px Lato'),...Object.entries(photos).map(([id,url])=>{let im=pics[id]=new Image;im.src=url;im.onclick=()=>addImg(url);library.append(im);return im.decode()})])
-states=Array.from({length:12},(_,j)=>({...whiteInner(make(j),j),template:j%6}))
-try{let saved=await new Promise((resolve,reject)=>{let req=indexedDB.open('NawakCommunity',1);req.onupgradeneeded=()=>req.result.createObjectStore('files');req.onerror=reject;req.onsuccess=()=>{db=req.result;let get=db.transaction('files').objectStore('files').get('draft');get.onsuccess=()=>resolve(get.result);get.onerror=reject}});if(saved){const data=unpack(saved);states=data.slides;split=data.split;if(Array.isArray(saved)&&!localStorage.getItem('whiteInnerV1')){states.forEach(whiteInner);persist()}state.textContent='Tersimpan lokal'}}catch{state.textContent='Simpan JSON'}
-try{localStorage.setItem("whiteInnerV1","1")}catch{}await loadAll();onresize=fitAll
+states=initialSlides()
+try{await loadProject()}catch{db=null;state.textContent='Simpan JSON'}
+await loadAll();onresize=fitAll
+if(db){
+  if(!activeProject.covers?.length)persist()
+  else state.textContent='Tersimpan lokal'
+}
 if(location.hostname.endsWith('.github.io')){
   document.title='Nawak Studio · Demo editor karosel'
   const help=document.createElement('a')
@@ -353,8 +593,8 @@ if(location.hostname.endsWith('.github.io')){
 init()
 if(location.hostname.endsWith(".github.io")||location.origin==="http://127.0.0.1:8098"){
   const script=document.createElement("script")
-  script.src="./remote/client.js?v=2"
-  script.onload=()=>{const b=document.createElement("script");b.dataset.remote="";b.src="./bridge.js?v=2";document.head.append(b)}
+  script.src="./remote/client.js?v=21"
+  script.onload=()=>{const b=document.createElement("script");b.dataset.remote="";b.src="./bridge.js?v=21";document.head.append(b)}
   document.head.append(script)
 }
 </script></html><!--Copyright (c) 2008-2015 Printio (Juriy Zaytsev, Maxim Chernyak)
