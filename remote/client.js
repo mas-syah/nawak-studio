@@ -6,7 +6,7 @@ function startRemote(button,execute){
     <strong style="font-size:18px">Remote MCP</strong>
     <section>
       <p>Gunakan Worker tepercaya. Server dan agen dapat membaca, mengedit, dan mengekspor semua slide pada format aktif.</p>
-      <label>URL Worker<input placeholder="https://nawak-studio-mcp.…workers.dev" autocomplete="off"></label>
+      <label>URL Worker<input placeholder="https://nawak-studio.…workers.dev" autocomplete="off"></label>
     </section>
     <section hidden>
       <label>URL MCP · Streamable HTTP<input readonly></label>
@@ -21,7 +21,9 @@ function startRemote(button,execute){
   const [url,endpoint,token]=panel.querySelectorAll('input')
   const [copy,action,close]=panel.querySelectorAll('button')
   const status=panel.querySelector('[role]')
-  url.value=localStorage.getItem('nawak.worker')||'https://nawak-studio-mcp.darkened-flamingo.workers.dev'
+  const savedWorker=localStorage.getItem('nawak.worker')
+  url.value=(!savedWorker || savedWorker==='https://nawak-studio-mcp.darkened-flamingo.workers.dev')
+    ? 'https://nawak-studio.syahrul-munir-4.workers.dev' : savedWorker
   let socket
   function reset(message){
     const old=socket

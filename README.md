@@ -9,7 +9,7 @@ Coba edit karosel dan ekspor PNG langsung di browser tanpa instalasi. Draf tersi
 ## Remote MCP tanpa instalasi lokal
 
 1. Buka [live demo](https://mas-syah.github.io/nawak-studio/) dan klik **Hubungkan MCP**.
-2. Periksa domain Worker. Alamat bawaan memakai deployment pratinjau Cloudflare yang bisa kedaluwarsa. Gunakan hanya server yang kamu percaya. Klik **Izinkan & hubungkan**.
+2. Periksa domain Worker. Alamat bawaan adalah `https://nawak-studio.syahrul-munir-4.workers.dev`. Gunakan hanya server yang kamu percaya. Klik **Izinkan & hubungkan**.
 3. Di klien MCP yang mendukung Streamable HTTP, tambahkan URL MCP yang muncul. Masukkan token ke kolom Bearer token atau gunakan header `Authorization: Bearer <token>`. Jangan kirim token ke chat atau GitHub.
 4. Mulai koneksi dalam 5 menit. Satu token berlaku untuk satu inisialisasi. Biarkan tab terbuka. Coba minta agen “Periksa slide 1 lalu tampilkan pratinjaunya.” Untuk koneksi baru, buat token baru.
 5. Klik **MCP · Aktif → Putus MCP** untuk mencabut akses. Sesi berakhir setelah satu jam atau saat tab ditutup.
@@ -18,7 +18,7 @@ Contoh konfigurasi Codex di `~/.codex/config.toml` jika memakai Worker bawaan. A
 
 ```toml
 [mcp_servers.nawak_remote]
-url = "https://nawak-studio-mcp.darkened-flamingo.workers.dev/mcp"
+url = "https://nawak-studio.syahrul-munir-4.workers.dev/mcp"
 bearer_token_env_var = "NAWAK_TOKEN"
 ```
 
