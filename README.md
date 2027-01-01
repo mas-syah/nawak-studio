@@ -4,6 +4,8 @@
 
 Editor karosel lokal dengan enam slide untuk tiap format. Agen berbicara lewat MCP stdio ke server Python. Tab editor mengambil perintah lewat HTTP lokal dan menjalankannya di kanvas Fabric.js. Hasil edit masuk ke riwayat Urungkan dan penyimpanan lokal editor. Tidak diperlukan akun Figma atau kunci API untuk server ini. Klien dan model AI dipilih terpisah.
 
+![Editor Nawak Studio dalam mode gelap dengan tiga slide demo, daftar layer di kiri, dan pengaturan teks judul di kanan](docs/nawak-studio.png)
+
 ## Instalasi otomatis dengan Google Antigravity
 
 Klik ikon **Copy** di kanan atas blok berikut. Tempel seluruh prompt ke Agent Google Antigravity di komputer tempat kamu akan membuka editor. Gunakan mode yang mengizinkan agen menjalankan terminal dan mengedit file.
