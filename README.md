@@ -1,5 +1,9 @@
 # Nawak Studio MCP
 
+[![Try Live Demo](docs/try-live-demo.svg)](https://mas-syah.github.io/nawak-studio/)
+
+Coba edit karosel dan ekspor PNG langsung di browser tanpa instalasi. Draf tersimpan di browser yang kamu gunakan. Untuk menghubungkan agen AI lewat MCP, pilih panduan instalasi di bawah ini.
+
 [Prompt Codex](#instalasi-otomatis-dengan-codex) · [Prompt Google Antigravity](#instalasi-otomatis-dengan-google-antigravity) · [Panduan manual Antigravity](ANTIGRAVITY.md) · [Lisensi MIT](LICENSE)
 
 Editor karosel lokal dengan enam slide untuk tiap format. Agen berbicara lewat MCP stdio ke server Python. Tab editor mengambil perintah lewat HTTP lokal dan menjalankannya di kanvas Fabric.js. Hasil edit masuk ke riwayat Urungkan dan penyimpanan lokal editor. Tidak diperlukan akun Figma atau kunci API untuk server ini. Klien dan model AI dipilih terpisah.
