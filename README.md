@@ -6,6 +6,27 @@ Coba edit karosel dan ekspor PNG langsung di browser tanpa instalasi. Draf tersi
 
 [Prompt Codex](#instalasi-otomatis-dengan-codex) · [Prompt Google Antigravity](#instalasi-otomatis-dengan-google-antigravity) · [Panduan manual Antigravity](ANTIGRAVITY.md) · [Lisensi MIT](LICENSE)
 
+## Kolaborasi agen · v2.5
+
+Pada live demo, klik **Hubungkan MCP**, pilih **Agen 1**, lalu ikuti [panduan Remote MCP](#remote-mcp-tanpa-instalasi-lokal). Ulangi di slot lain untuk menghubungkan hingga empat klien ke tab yang sama. Setiap agen memakai token berbeda. Pilih slot untuk memutus satu koneksi. Tutup tab atau buka proyek lain untuk memutus semuanya. Server Python lokal tetap memakai sesi tunggal.
+
+Panel menampilkan aktivitas terbaru. Perintah agen diproses bergiliran. Jika revisi slide sudah berubah, baca ulang sebelum mengedit. Setiap agen remote harus memanggil get_brand_kit sebelum memperbarui pengaturan. Agen remote hanya bisa membatalkan perubahan terakhirnya sendiri saat masih berada di puncak riwayat. Semua agen yang terhubung dapat membaca seluruh format aktif dan memakai aset proyek. Gunakan agen yang dipercaya.
+
+## Chat AI · v2.4
+
+1. Buka **Chat AI** di panel kanan. Pilih OpenAI, Gemini, Claude, OpenRouter atau Ollama. Sesuaikan ID model dengan model yang tersedia di akun atau komputer kamu.
+2. Untuk layanan cloud, gunakan kunci API terbatas. Kunci berada di formulir tab ini dan dikirim langsung ke penyedia yang dipilih. Hapus isinya atau muat ulang setelah selesai. Biaya API mengikuti penyedia. Ollama memakai localhost port 11434 dan membutuhkan model yang sudah terpasang serta izin origin browser.
+3. Pilih slide lalu kirim pesan. Penyedia menerima riwayat percakapan terbaru, teks dan properti layer slide aktif, pilihan serta Brand Kit. Gambar asli dan token MCP tidak dikirim oleh chat. Chat memerlukan akses langsung dari browser ke penyedia. Kebijakan CORS, jaringan lokal atau kuota dapat membatasi akses.
+4. Tinjau daftar perubahan, lalu klik **Terapkan** atau **Tolak**. Satu persetujuan adalah satu langkah undo. Perubahan yang diusulkan untuk revisi lama akan ditolak. Chat menangani teks, gaya, posisi, skala dan latar slide aktif. Untuk membuat slide atau menambah aset gunakan MCP.
+
+## Tata letak · v2.3
+
+- Shift + klik pada kanvas atau daftar layer untuk memilih beberapa objek. Seret area kosong dalam slide untuk seleksi kotak. Ctrl/Cmd + G membuat grup dan Ctrl/Cmd + Shift + G memisahkannya. Grup menempati urutan layer teratas yang dipilih.
+- Di **Desain**, pilih satu objek untuk meratakannya ke slide atau beberapa objek untuk meratakan ke batas pilihan. Gunakan **Jarak** pada minimal tiga objek. Shift + 2 memusatkan tampilan pada pilihan atau slide.
+- Seret objek untuk melihat garis magnetis merah muda. Tahan Alt untuk menonaktifkannya sementara. **Garis bantu** menyimpan koordinat X/Y per format, berlaku untuk seluruh slide dan tidak muncul pada hasil ekspor. Klik angka untuk menghapus garis.
+- MCP menyediakan get_selection, zoom_to_selection, group_layers, ungroup_layers, align_layers dan distribute_layers. Perintah tata letak memakai slide, revision dan layers (daftar indeks mulai dari nol). Untuk perataan tambahkan direction berupa left, center, right, top, middle atau bottom. Untuk jarak gunakan horizontal atau vertical.
+- Uji dengan `python test_layout_chat.py` pada server uji port 8129. Tes ini menyimulasikan respons kelima penyedia tanpa biaya API. Tes remote mencakup dua agen pada tab yang sama dan satu tab lain yang terisolasi.
+
 ## Brand Kit dan Aset · v2.2
 
 Pilih **Brand Kit** di panel kiri. Atur enam warna lewat kode HEX atau pemilih warna. Klik contoh warna di sebelah kiri untuk mewarnai teks, bentuk, atau latar slide. Pilih font lalu klik **Judul** atau **Isi** untuk menerapkannya pada teks terpilih atau membuat teks baru. Tulis panduan merek agar agen bisa membacanya. Perubahan pengaturan tidak mengubah desain lama secara otomatis.
@@ -236,7 +257,7 @@ Pilih Instagram atau TikTok, lalu gunakan **+ Slide**, **Salin**, atau **Hapus**
 - `create_slide`, `duplicate_slide`, dan `delete_slide` menerima slide dan revision. Tambah dan salin menyisipkan sesudah nomor tersebut. Gunakan daftar baru setelah setiap perubahan.
 - `add_layer` menerima slide, revision, kind (text, rect, circle), text dan color opsional. Gunakan edit_slide untuk mengatur posisi.
 - `delete_layer` dan `reorder_layer` menerima slide, revision dan layer. Tambahkan to untuk posisi tujuan dari belakang ke depan, mulai dari nol.
-- `undo()` dan `redo()` berlaku untuk perubahan terakhir pada format aktif, termasuk perubahan manual.
+- Pada server lokal, `undo()` dan `redo()` berlaku untuk perubahan terakhir pada format aktif, termasuk perubahan manual. Untuk agen remote berlaku pembatasan di bagian kolaborasi.
 
 - inspect_slide(slide) mengembalikan revision dan layers untuk slide aktif bernomor mulai dari 1. Indeks layer mulai dari nol. Periksa ulang setelah perubahan manual, pengurutan ulang atau pergantian format.
 - focus_slide(slide) memusatkan tampilan.
@@ -245,7 +266,7 @@ Pilih Instagram atau TikTok, lalu gunakan **+ Slide**, **Salin**, atau **Hapus**
 
 ## Batas penggunaan
 
-Prototipe satu pengguna dan satu tab. Pakai di mesin pribadi tepercaya. Jangan meneruskan port ke internet. Proses lokal lain di mesin dapat meniru browser. Pilih hanya agen tepercaya karena teks dan PNG yang diminta bisa diteruskan ke penyedia model. Tidak ada sinkronisasi dengan tab Cloud atau perangkat lain. Draf disimpan dalam browser per origin dan dapat hilang jika data browser dihapus. Simpan JSON secara berkala. Belum mendukung pembuatan layer baru melalui MCP atau impor file .fig.
+Server Python lokal memakai satu pengguna dan satu tab. Pakai di mesin pribadi tepercaya. Jangan meneruskan port ke internet. Proses lokal lain di mesin dapat meniru browser. Pilih hanya agen tepercaya karena teks dan PNG yang diminta bisa diteruskan ke penyedia model. Tidak ada sinkronisasi dengan tab Cloud atau perangkat lain. Draf disimpan dalam browser per origin dan dapat hilang jika data browser dihapus. Simpan JSON secara berkala. Belum mendukung pembuatan layer baru melalui MCP atau impor file .fig.
 
 ## Uji integrasi
 

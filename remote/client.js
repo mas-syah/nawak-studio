@@ -24,61 +24,103 @@ function startRemote(button,execute){
   const savedWorker=localStorage.getItem('nawak.worker')
   url.value=(!savedWorker || savedWorker==='https://nawak-studio-mcp.darkened-flamingo.workers.dev')
     ? 'https://nawak-studio.syahrul-munir-4.workers.dev' : savedWorker
-  let socket
-  function reset(message){
-    const old=socket
-    socket=null
-    old?.close()
-    token.value=''
-    config.hidden=false
-    info.hidden=true
-    action.textContent='Izinkan & hubungkan'
-    button.textContent='Hubungkan MCP'
-    status.textContent=message
+  const tabs=document.createElement('div'),log=document.createElement('div')
+  log.style.cssText='max-height:96px;overflow:auto;color:#aaa;font-size:12px'
+  panel.querySelector('strong').after(tabs)
+  panel.append(log)
+  let current=0,queue=Promise.resolve()
+  const slots=Array.from({length:4},(_,i)=>{
+    const tab=document.createElement('button')
+    tab.onclick=()=>{current=i;draw()}
+    tabs.append(tab)
+    return {i,tab,ws:null,paired:false,secret:'',message:''}
+  })
+  function draw(){
+    const s=slots[current]
+    for(const slot of slots){
+      slot.tab.textContent=(slot.paired?'● ':slot.ws?'◌ ':'')+'Agen '+(slot.i+1)
+      slot.tab.style.background=slot===s?'#1267be':'#383838'
+    }
+    const count=slots.filter(o=>o.paired).length
+    button.textContent=count?'MCP · Aktif'+(count>1?' ('+count+')':''):slots.some(o=>o.ws)?'MCP · Menunggu':'Hubungkan MCP'
+    config.hidden=!!s.ws;info.hidden=!s.ws||(!s.secret&&!s.paired)
+    token.type='password';token.value=s.secret;copy.textContent='Salin token'
+    token.closest('div').hidden=!s.secret
+    endpoint.value=s.endpoint||''
+    action.textContent=s.ws?'Putus MCP':'Izinkan & hubungkan'
+    status.textContent=s.message||'Pilih satu slot untuk setiap agen. Setiap agen mendapat token terpisah.'
   }
-  button.onclick=()=>panel.showModal()
+  function reset(s,message){
+    const old=s.ws
+    Object.assign(s,{ws:null,paired:false,secret:'',message,brand:null,undo:null,redo:null})
+    old?.close()
+    draw()
+  }
+  function record(s,op){
+    const entry=document.createElement('div')
+    entry.textContent='Agen '+(s.i+1)+' · '+op
+    log.prepend(entry)
+    if(log.childElementCount>16)log.lastChild.remove()
+  }
+  async function run(s,ws,q){
+    if(ws!==s.ws||!s.paired)return
+    try{
+      const history=historyForFormat()
+      const previous=history.past.at(-1)
+      if(q.op==='update_brand_kit'&&s.brand!==kit)
+        throw Error('Read get_brand_kit before updating current settings.')
+      if(q.op==='undo'&&(!previous||previous!==s.undo))throw Error('Only your latest edit can be undone.')
+      if(q.op==='redo'&&(!s.redo||s.redo!==history.future.at(-1)))throw Error('Redo unavailable.')
+      const value=await execute(q,false,()=>s.ws===ws)
+      if(s.ws!==ws)return
+      if(q.op==='get_brand_kit'||q.op==='update_brand_kit')s.brand=value
+      if(q.op==='undo'){s.undo=null;s.redo=history.future.at(-1)}
+      else if(previous!==history.past.at(-1)){s.undo=history.past.at(-1);s.redo=null}
+      record(s,q.op+(q.slide?' · Slide '+q.slide:''))
+      ws.send(JSON.stringify({id:q.id,value}))
+    }catch(err){
+      record(s,q.op+' · ditolak')
+      if(ws.readyState===1)ws.send(JSON.stringify({id:q.id,error:err.message}))
+    }
+  }
+  button.onclick=()=>{
+    if(!slots[current].ws)current=slots.find(s=>s.ws)?.i??0
+    draw();panel.showModal()
+  }
   close.onclick=()=>panel.close()
   copy.onclick=async()=>{
-    try {await navigator.clipboard.writeText(token.value);copy.textContent='Tersalin'}
-    catch {token.type='text';token.select()}
+    try{await navigator.clipboard.writeText(token.value);copy.textContent='Tersalin'}
+    catch{token.type='text';token.select()}
   }
   action.onclick=()=>{
-    if(socket) return reset('Akses diputus.')
+    const s=slots[current]
+    if(s.ws)return reset(s,'Akses diputus.')
     let base
-    try {
+    try{
       base=new URL(url.value)
-      if(base.origin!=='http://127.0.0.1:8787'&&base.protocol!=='https:') throw Error()
-      if(base.username||base.password||base.search||base.hash||!['/','/mcp'].includes(base.pathname)) throw Error()
-    } catch {status.textContent='Masukkan URL HTTPS Worker yang valid.';return}
-    endpoint.value=base.origin+'/mcp'
-    const ws=socket=new WebSocket(base.origin.replace(/^http/,'ws')+'/editor')
-    action.textContent='Putus MCP'
-    status.textContent='Menghubungkan…'
-    config.hidden=true
-    ws.onclose=()=>{if(socket===ws)reset('Koneksi berakhir. Periksa URL atau buat sesi baru.')}
-    ws.onmessage=async e=>{
-      if(socket!==ws)return
+      if(base.origin!=='http://127.0.0.1:8787'&&base.protocol!=='https:')throw Error()
+      if(base.username||base.password||base.search||base.hash||!['/','/mcp'].includes(base.pathname))throw Error()
+    }catch{status.textContent='Masukkan URL HTTPS Worker yang valid.';return}
+    s.endpoint=base.origin+'/mcp'
+    const ws=s.ws=new WebSocket(base.origin.replace(/^http/,'ws')+'/editor')
+    s.message='Menghubungkan…';draw()
+    ws.onclose=()=>{if(s.ws===ws)reset(s,'Koneksi berakhir. Periksa URL atau buat sesi baru.')}
+    ws.onmessage=e=>{
+      if(s.ws!==ws)return
       const q=JSON.parse(e.data)
       if(q.token){
         localStorage.setItem('nawak.worker',base.origin)
-        info.hidden=false
-        token.type='password'
-        token.value=q.token
-        copy.textContent='Salin token'
-        token.closest('div').hidden=false
-        status.textContent='Hubungkan satu agen dalam 5 menit. Biarkan tab terbuka.'
-        button.textContent='MCP · Menunggu'
+        s.secret=q.token
+        s.message='Hubungkan agen dalam 5 menit. Biarkan tab terbuka.'
+        draw()
       }else if(q.paired){
-        token.value=''
-        token.closest('div').hidden=true
-        status.textContent='Agen terhubung hingga 1 jam. Tutup tab atau putuskan untuk mencabut akses.'
-        button.textContent='MCP · Aktif'
-      }else if(q.id){
-        try {ws.send(JSON.stringify({id:q.id,value:await execute(q)}))}
-        catch(err){ws.send(JSON.stringify({id:q.id,error:err.message}))}
-      }
+        s.paired=true;s.secret=''
+        s.message='Terhubung hingga satu jam. Pilih slot lain untuk menambahkan agen.'
+        draw()
+      }else if(q.id)queue=queue.then(()=>run(s,ws,q)).catch(()=>reset(s,'Koneksi gagal.'))
     }
   }
-  window.disconnectProject=()=>reset('')
+  window.disconnectProject=()=>{slots.forEach(s=>reset(s,''));log.replaceChildren();current=0;draw()}
   addEventListener('pagehide',window.disconnectProject)
+  draw()
 }

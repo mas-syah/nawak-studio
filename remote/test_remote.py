@@ -24,7 +24,7 @@ async def main():
             r,w,sid = await stack.enter_async_context(streamablehttp_client(url,headers=headers,terminate_on_close=False))
             client = await stack.enter_async_context(ClientSession(r,w))
             await client.initialize()
-            assert len((await client.list_tools()).tools)==17
+            assert len((await client.list_tools()).tools)==23
             request = {'id':1,'jsonrpc':'2.0','method':'initialize'}
             assert (await http.post(url,headers=headers,json=request)).status_code==409
             return page,client,{**headers,'Mcp-Session-Id':sid()}
@@ -55,12 +55,22 @@ async def main():
         assert image['layers'][-1]['type']=='image'
         layer = await invoke('add_layer',slide=1,revision=image['revision'],kind='text',role='heading')
         assert layer['layers'][-1]['font']=='Georgia'
+        assert (await invoke('get_selection'))['layers']
+        assert (await invoke('zoom_to_selection'))['bounds']['width']>0
         canvas = await invoke('get_canvas')
         assert len(canvas['slides']) == 6
         canvas = await invoke('create_slide',slide=6,revision=canvas['slides'][-1]['revision'])
         assert len(canvas['slides']) == 7
         info = await invoke('add_layer',slide=7,revision=canvas['slides'][-1]['revision'],kind='text',text='Tes')
         info = await invoke('add_layer',slide=7,revision=info['revision'],kind='circle')
+        info = await invoke('add_layer',slide=7,revision=info['revision'],kind='rect')
+        info = await invoke('align_layers',slide=7,revision=info['revision'],layers=[0,1,2],direction='left')
+        info = await invoke('distribute_layers',slide=7,revision=info['revision'],layers=[0,1,2],direction='vertical')
+        info = await invoke('group_layers',slide=7,revision=info['revision'],layers=[1,2])
+        assert info['layers'][1]['type']=='group'
+        info = await invoke('ungroup_layers',slide=7,revision=info['revision'],layers=[1])
+        assert len(info['layers'])==3
+        info = await invoke('delete_layer',slide=7,revision=info['revision'],layer=2)
         info = await invoke('reorder_layer',slide=7,revision=info['revision'],layer=1,to=0)
         assert info['layers'][0]['type']=='circle'
         info = await invoke('delete_layer',slide=7,revision=info['revision'],layer=0)
@@ -74,6 +84,28 @@ async def main():
         assert not (await a.call_tool('focus_slide',{'slide':1})).isError
         assert (await a.call_tool('render_slide',{'slide':1})).content[0].data.startswith('iVBOR')
         assert (await http.delete(url,headers={**ha,'Mcp-Session-Id':hb['Mcp-Session-Id']})).status_code==404
+        await page.get_by_text('MCP · Aktif').click()
+        await page.get_by_text('Agen 2',exact=True).click()
+        await page.locator('dialog .primary').click()
+        await page.wait_for_function("document.querySelector('dialog input[type=password]').value.length>0")
+        extra = await page.locator('dialog input[type=password]').input_value()
+        await page.locator('dialog').get_by_text('Tutup').click()
+        r,w,sid = await stack.enter_async_context(streamablehttp_client(url,headers={'Authorization':'Bearer '+extra},terminate_on_close=False))
+        other_agent = await stack.enter_async_context(ClientSession(r,w))
+        await other_agent.initialize()
+        doc = await inspect(other_agent)
+        await invoke('edit_slide',slide=1,revision=doc['revision'],changes=[],background='#202020')
+        stale = await other_agent.call_tool('edit_slide',dict(slide=1,revision=doc['revision'],changes=[],background='#123456'))
+        assert stale.isError
+        assert (await other_agent.call_tool('undo',{})).isError
+        fresh = await inspect(other_agent)
+        assert fresh['background']=='#202020'
+        assert not (await other_agent.call_tool('edit_slide',dict(slide=1,revision=fresh['revision'],changes=[],background='#123456'))).isError
+        assert (await inspect(a))['background']=='#123456'
+        await page.get_by_text('MCP · Aktif (2)').click()
+        await page.locator('dialog .primary').click()
+        await page.locator('dialog').get_by_text('Tutup').click()
+        assert (await inspect(a))['background']=='#123456'
         await page.get_by_text('MCP · Aktif').click()
         await page.locator('dialog .primary').click()
         await asyncio.sleep(.2)

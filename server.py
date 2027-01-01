@@ -27,7 +27,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Length', str(len(data)))
         self.send_header('Cache-Control', 'no-store')
         self.send_header('X-Frame-Options', 'DENY')
-        self.send_header('Content-Security-Policy', "default-src 'self'; img-src data: blob:; font-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+        self.send_header('Content-Security-Policy', "default-src 'self'; connect-src 'self' https://api.openai.com https://api.anthropic.com https://generativelanguage.googleapis.com https://openrouter.ai http://localhost:11434; img-src data: blob:; font-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
         self.end_headers()
         self.wfile.write(data)
 
@@ -194,6 +194,36 @@ def list_assets() -> dict[str, object]:
 def add_image(slide: int, revision: str, asset_id: str) -> dict[str, object]:
     """Insert image from list_assets into the slide."""
     return call('add_image',**locals())
+
+@mcp.tool()
+def group_layers(slide: int, revision: str, layers: list[int]) -> dict[str, object]:
+    """Group two or more layers."""
+    return call('group_layers',**locals())
+
+@mcp.tool()
+def ungroup_layers(slide: int, revision: str, layers: list[int]) -> dict[str, object]:
+    """Pass one group index in layers."""
+    return call('ungroup_layers',**locals())
+
+@mcp.tool()
+def align_layers(slide: int, revision: str, layers: list[int], direction: Literal['left','center','right','top','middle','bottom']) -> dict[str, object]:
+    """Align relative to slide or selection."""
+    return call('align_layers',**locals())
+
+@mcp.tool()
+def distribute_layers(slide: int, revision: str, layers: list[int], direction: Literal['horizontal','vertical']) -> dict[str, object]:
+    """Equalize gaps among three or more layers."""
+    return call('distribute_layers',**locals())
+
+@mcp.tool()
+def get_selection() -> dict[str, object]:
+    """Return selected layer indexes and bounds."""
+    return call('get_selection')
+
+@mcp.tool()
+def zoom_to_selection() -> dict[str, object]:
+    """Zoom to selected layer bounds."""
+    return call('zoom_to_selection')
 
 if __name__=='__main__':
     editor=Path(sys.argv[1]) if len(sys.argv)>1 else root/'index.html'
