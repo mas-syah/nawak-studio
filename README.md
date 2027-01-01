@@ -1,6 +1,6 @@
 # Nawak Studio MCP
 
-[Panduan Google Antigravity](ANTIGRAVITY.md) · [Lisensi MIT](LICENSE)
+[Prompt Codex](#instalasi-otomatis-dengan-codex) · [Prompt Google Antigravity](#instalasi-otomatis-dengan-google-antigravity) · [Panduan manual Antigravity](ANTIGRAVITY.md) · [Lisensi MIT](LICENSE)
 
 Editor karosel lokal dengan enam slide untuk tiap format. Agen berbicara lewat MCP stdio ke server Python. Tab editor mengambil perintah lewat HTTP lokal dan menjalankannya di kanvas Fabric.js. Hasil edit masuk ke riwayat Urungkan dan penyimpanan lokal editor. Tidak diperlukan akun Figma atau kunci API untuk server ini. Klien dan model AI dipilih terpisah.
 
@@ -71,6 +71,63 @@ https://github.com/mas-syah/nawak-studio
 ```
 
 Jika agen tidak punya akses ke pengaturan MCP, ikuti [panduan instalasi manual](ANTIGRAVITY.md).
+
+## Instalasi otomatis dengan Codex
+
+Klik ikon **Copy** di kanan atas blok ini, lalu tempel ke agen Codex yang punya akses terminal di komputer tempat kamu akan membuka editor. Jika kamu memakai Codex Cloud, instalasi berjalan di mesin Cloud dan browser juga perlu dibuka di sana.
+
+```text
+Instal dan hubungkan Nawak Studio MCP ke Codex di lingkungan ini.
+Kerjakan langsung instalasi, konfigurasi, dan verifikasi koneksinya.
+
+Repositori proyek
+https://github.com/mas-syah/nawak-studio
+
+1. Periksa sistem operasi, Git, Python 3.11 atau 3.12, dan Codex CLI.
+   Jika repositori sudah tersedia, periksa remote dan perubahan lokal.
+   Pertahankan pekerjaan saya. Jika belum tersedia, clone ke folder
+   permanen yang bisa diakses Codex.
+
+2. Baca README.md, requirements.txt, server.py, dan bridge.js.
+   Tinjau kode sebelum menjalankannya. Di folder repositori, buat
+   atau gunakan kembali .venv dan jalankan pip install -r requirements.txt
+   melalui Python di .venv. Jangan mengubah instalasi Python global.
+
+3. Periksa entri yang ada dengan codex mcp get nawak.
+   Jika sudah sesuai, gunakan kembali. Jika entri itu mengarah ke
+   proyek lain, tanyakan sebelum menggantinya. Pertahankan server lain.
+   Jika belum terdaftar, gunakan perintah berikut dengan kedua path
+   diganti lokasi absolut yang benar di komputer ini.
+
+   codex mcp add nawak -- "<python-venv>" "<server.py>"
+
+   Gunakan .venv/bin/python di macOS atau Linux dan
+   .venv/Scripts/python.exe di Windows. Verifikasi dengan
+   codex mcp get nawak dan codex mcp list. Jangan tampilkan rahasia.
+
+4. Pastikan Codex memuat server nawak melalui stdio. Jika sesi ini
+   belum memuat alat baru dan perlu sesi baru, beri saya instruksi
+   singkat serta prompt untuk melanjutkan verifikasi di sesi baru.
+   Jangan jalankan server kedua atau hentikan proses lain di port 4317.
+
+5. Setelah server aktif, buka http://127.0.0.1:4317/ di browser
+   pada mesin yang sama. Biarkan server hanya dapat diakses lokal.
+   Minta saya menyetujui akses lewat Hubungkan MCP. Pastikan tombol
+   berubah menjadi Putus MCP dan biarkan tab editor terbuka.
+
+6. Periksa ketersediaan inspect_slide, focus_slide, render_slide,
+   dan edit_slide di Codex. Panggil tiga alat pertama untuk slide 1.
+   Uji edit_slide hanya pada proyek demo yang aman diubah. Gunakan
+   revision terbaru, periksa hasil dengan render_slide, lalu urungkan
+   dan verifikasi pemulihan. Jangan mengubah desain pribadi saat menguji.
+
+7. Laporkan lokasi instalasi, status registrasi, hasil panggilan MCP,
+   URL editor, serta cara menyambungkan ulang. Bedakan server yang
+   terdaftar dari editor yang sudah merespons. Jika ada kendala,
+   selesaikan yang bisa ditangani dan sebutkan apa yang belum teruji.
+```
+
+Untuk menjalankan perintah sendiri, ikuti [panduan manual Codex CLI](#memulai-dengan-codex-cli).
 
 ## Memulai dengan Codex CLI
 
