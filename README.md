@@ -2,9 +2,41 @@
 
 [![Try Live Demo](docs/try-live-demo.svg)](https://mas-syah.github.io/nawak-studio/)
 
-Coba edit karosel dan ekspor PNG langsung di browser tanpa instalasi. Draf tersimpan di browser yang kamu gunakan. Untuk menghubungkan agen AI lewat MCP, pilih panduan instalasi di bawah ini.
+Coba edit karosel dan ekspor PNG langsung di browser tanpa instalasi. Draf tersimpan di browser yang kamu gunakan. Untuk memakai AI tanpa server lokal, pilih **Hubungkan MCP** di editor.
 
 [Prompt Codex](#instalasi-otomatis-dengan-codex) · [Prompt Google Antigravity](#instalasi-otomatis-dengan-google-antigravity) · [Panduan manual Antigravity](ANTIGRAVITY.md) · [Lisensi MIT](LICENSE)
+
+## Remote MCP tanpa instalasi lokal
+
+1. Buka [live demo](https://mas-syah.github.io/nawak-studio/) dan klik **Hubungkan MCP**.
+2. Periksa domain Worker. Alamat bawaan memakai deployment pratinjau Cloudflare yang bisa kedaluwarsa. Gunakan hanya server yang kamu percaya. Klik **Izinkan & hubungkan**.
+3. Di klien MCP yang mendukung Streamable HTTP, tambahkan URL MCP yang muncul. Masukkan token ke kolom Bearer token atau gunakan header `Authorization: Bearer <token>`. Jangan kirim token ke chat atau GitHub.
+4. Mulai koneksi dalam 5 menit. Satu token berlaku untuk satu inisialisasi. Biarkan tab terbuka. Coba minta agen “Periksa slide 1 lalu tampilkan pratinjaunya.” Untuk koneksi baru, buat token baru.
+5. Klik **MCP · Aktif → Putus MCP** untuk mencabut akses. Sesi berakhir setelah satu jam atau saat tab ditutup.
+
+Contoh konfigurasi Codex di `~/.codex/config.toml` jika memakai Worker bawaan. Atur variabel lingkungan `NAWAK_TOKEN` dengan token sesi sebelum menjalankan Codex.
+
+```toml
+[mcp_servers.nawak_remote]
+url = "https://nawak-studio-mcp.darkened-flamingo.workers.dev/mcp"
+bearer_token_env_var = "NAWAK_TOKEN"
+```
+
+Draf tetap disimpan di browser. Agen dapat membaca, mengubah dan mengekspor keenam slide format aktif. Perintah, data layer dan PNG yang diminta melewati Worker. Worker menyimpan sesi dalam memori tanpa database desain. Gunakan demo untuk konten nonrahasia. Setiap koneksi WebSocket memakai Durable Object aktif dan dapat menghabiskan kuota Cloudflare.
+
+### Hosting Worker sendiri
+
+[Deploy to Cloudflare](https://deploy.workers.cloudflare.com/?url=https://github.com/mas-syah/nawak-studio) atau jalankan `npx wrangler@4 login` lalu `npx wrangler@4 deploy` dari root repo. Masukkan URL Worker ke editor. Untuk fork Pages, sesuaikan `EDITOR_ORIGIN` di wrangler.toml dengan origin situs (tanpa path). Origin memfilter browser, bukan autentikasi pengguna. Untuk layanan publik berskala besar, batasi laju permintaan ke /editor di Cloudflare.
+
+Uji integrasi dari root repo di tiga terminal dengan Chromium di /usr/bin/chromium serta paket Python playwright dan mcp.
+
+```sh
+python -m http.server 8098 --bind 127.0.0.1
+npx wrangler@4 dev --local --port 8787 --var EDITOR_ORIGIN:http://127.0.0.1:8098
+python remote/test_remote.py
+```
+
+## MCP lokal
 
 Editor karosel lokal dengan enam slide untuk tiap format. Agen berbicara lewat MCP stdio ke server Python. Tab editor mengambil perintah lewat HTTP lokal dan menjalankannya di kanvas Fabric.js. Hasil edit masuk ke riwayat Urungkan dan penyimpanan lokal editor. Tidak diperlukan akun Figma atau kunci API untuk server ini. Klien dan model AI dipilih terpisah.
 

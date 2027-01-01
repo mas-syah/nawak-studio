@@ -61,6 +61,7 @@
     commit();notify('MCP · '+names[i]+' diperbarui')
     return inspect(a,i)
   }
+  if(document.currentScript?.hasAttribute("data-remote")) return startRemote(button,execute)
   function off(){token='';button.className='box';button.textContent='Hubungkan MCP'}
   async function poll(id){
     if(!id||id!==token)return
