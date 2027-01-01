@@ -56,7 +56,7 @@ function startRemote(button,execute){
     status.textContent='Menghubungkan…'
     config.hidden=true
     ws.onclose=()=>{if(socket===ws)reset('Koneksi berakhir. Periksa URL atau buat sesi baru.')}
-    ws.onmessage=e=>{
+    ws.onmessage=async e=>{
       if(socket!==ws)return
       const q=JSON.parse(e.data)
       if(q.token){
@@ -74,7 +74,7 @@ function startRemote(button,execute){
         status.textContent='Agen terhubung hingga 1 jam. Tutup tab atau putuskan untuk mencabut akses.'
         button.textContent='MCP · Aktif'
       }else if(q.id){
-        try {ws.send(JSON.stringify({id:q.id,value:execute(q)}))}
+        try {ws.send(JSON.stringify({id:q.id,value:await execute(q)}))}
         catch(err){ws.send(JSON.stringify({id:q.id,error:err.message}))}
       }
     }

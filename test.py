@@ -36,6 +36,10 @@ async def test():
         assert struct.unpack('>II',png[16:24])==(1080,1350)
         await p.click('#back')
         assert (await run('inspect_slide')).structuredContent['layers'][3]['text']==doc['layers'][3]['text']
+        canvas = (await client.call_tool('get_canvas',{})).structuredContent
+        created = await client.call_tool('create_slide',dict(slide=1,revision=canvas['slides'][0]['revision']))
+        assert len(created.structuredContent['slides'])==7
+        assert len((await client.call_tool('undo',{})).structuredContent['slides'])==6
         await p.get_by_text('Putus MCP').click()
         await browser.close()
         print('OK')

@@ -10,9 +10,20 @@ const change = object({
   font_size:number(8,400,'integer'),opacity:number(0,1),angle:number(-360,360)
 },['layer'])
 const tool = (name,description,props={},required=[]) => ({
-  name,description,inputSchema:object({slide:number(1,6,'integer'),...props},['slide',...required])
+  name,description,inputSchema:object({slide:number(1,20,'integer'),...props},['slide',...required])
 })
+const revision={type:'string',maxLength:64}
+const layer=number(0,10000,'integer')
 const tools = [
+  ...['get_canvas','undo','redo'].map(name=>({name,inputSchema:object({},[]),
+    description:name==='get_canvas'?'List active format slides and revisions.':'Apply '+name+' to latest active format change, including user edits.'})),
+  ...['create_slide','duplicate_slide','delete_slide'].map(name=>tool(name,
+    name==='delete_slide'?'Remove specified slide.':'Insert '+(name==='create_slide'?'blank slide':'copy')+' after specified slide.',
+    {revision},['revision'])),
+  tool('add_layer','Append text, rect or circle. Use edit_slide to position it.',
+    {revision,kind:{type:'string',pattern:'^(text|rect|circle)$'},text:{type:'string',maxLength:1500},color},['revision','kind']),
+  tool('delete_layer','Remove unlocked layer by zero-based index.',{revision,layer},['revision','layer']),
+  tool('reorder_layer','Move layer to zero-based position, back to front.',{revision,layer,to:layer},['revision','layer','to']),
   tool('inspect_slide','Read layer indexes, positions and revision of one slide.'),
   tool('focus_slide','Show this slide in the editor.'),
   tool('render_slide','Return PNG at half or full resolution.',{full_size:bool}),
@@ -105,7 +116,7 @@ export class Room {
       this.timer=setTimeout(()=>this.stop(),3600000)
       this.socket.send(JSON.stringify({paired:true}))
       return reply({protocolVersion:['2025-03-26','2025-06-18','2025-11-25'].includes(version)?version:'2025-11-25',
-        capabilities:{tools:{}},serverInfo:{name:'nawak-studio',version:'1.0.0'}},undefined,{'Mcp-Session-Id':this.session})
+        capabilities:{tools:{}},serverInfo:{name:'nawak-studio',version:'2.0.0'}},undefined,{'Mcp-Session-Id':this.session})
     }
     if(!this.session||session!==this.session) return response(404)
     if(id==null) return response(202)
@@ -116,7 +127,7 @@ export class Room {
     if(!spec||!valid(spec.inputSchema,args)) return reply(undefined,{code:-32602,message:'Invalid tool or arguments'})
     const fail=text=>reply({isError:true,content:[{type:'text',text}]})
     if(this.pending) return fail('Editor busy')
-    const op={inspect_slide:'read',focus_slide:'focus',render_slide:'png',edit_slide:'edit'}[spec.name]
+    const op={inspect_slide:'read',focus_slide:'focus',render_slide:'png',edit_slide:'edit'}[spec.name]??spec.name
     this.job=key()
     const result=await new Promise(resolve=>{
       const timeout=setTimeout(()=>this.stop(),15000)

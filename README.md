@@ -22,7 +22,7 @@ url = "https://nawak-studio.syahrul-munir-4.workers.dev/mcp"
 bearer_token_env_var = "NAWAK_TOKEN"
 ```
 
-Draf tetap disimpan di browser. Agen dapat membaca, mengubah dan mengekspor keenam slide format aktif. Perintah, data layer dan PNG yang diminta melewati Worker. Worker menyimpan sesi dalam memori tanpa database desain. Gunakan demo untuk konten nonrahasia. Setiap koneksi WebSocket memakai Durable Object aktif dan dapat menghabiskan kuota Cloudflare.
+Draf tetap disimpan di browser. Agen dapat membaca, mengubah dan mengekspor semua slide format aktif. Perintah, data layer dan PNG yang diminta melewati Worker. Worker menyimpan sesi dalam memori tanpa database desain. Gunakan demo untuk konten nonrahasia. Setiap koneksi WebSocket memakai Durable Object aktif dan dapat menghabiskan kuota Cloudflare.
 
 ### Hosting Worker sendiri
 
@@ -38,7 +38,7 @@ python remote/test_remote.py
 
 ## MCP lokal
 
-Editor karosel lokal dengan enam slide untuk tiap format. Agen berbicara lewat MCP stdio ke server Python. Tab editor mengambil perintah lewat HTTP lokal dan menjalankannya di kanvas Fabric.js. Hasil edit masuk ke riwayat Urungkan dan penyimpanan lokal editor. Tidak diperlukan akun Figma atau kunci API untuk server ini. Klien dan model AI dipilih terpisah.
+Editor karosel lokal dengan enam slide awal untuk tiap format. Agen berbicara lewat MCP stdio ke server Python. Tab editor mengambil perintah lewat HTTP lokal dan menjalankannya di kanvas Fabric.js. Hasil edit masuk ke riwayat Urungkan dan penyimpanan lokal editor. Tidak diperlukan akun Figma atau kunci API untuk server ini. Klien dan model AI dipilih terpisah.
 
 ![Editor Nawak Studio dalam mode gelap dengan tiga slide demo, daftar layer di kiri, dan pengaturan teks judul di kanan](docs/nawak-studio.png)
 
@@ -199,9 +199,19 @@ codex mcp list
 
 Untuk klien MCP stdio lain pilih executable Python dari .venv sebagai command dan path absolut server.py sebagai argumen. Argumen kedua opsional berupa path absolut Nawak.html versi pribadi yang tepercaya. Server menyisipkan bridge.js ke editor sewaktu menyajikan HTML. Jangan membuka index.html langsung jika ingin memakai MCP.
 
+## Navigasi dan slide v2
+
+Pilih Instagram atau TikTok, lalu gunakan **+ Slide**, **Salin**, atau **Hapus** di panel kiri. Setiap format memiliki 1–20 slide dan riwayat undo/redo terpisah selama tab terbuka. Slide baru berlatar putih dan muncul setelah slide yang dipilih. JSON versi 2 menyimpan kedua format. Draf dan JSON lama berisi 12 slide tetap bisa dibuka. Simpan salinan lama bila masih memakai editor v1.
+
 ## Kontrak alat
 
-- inspect_slide(slide) mengembalikan revision dan layers untuk slide 1–6. Indeks layer mulai dari nol. Periksa ulang setelah perubahan manual, pengurutan ulang atau pergantian format.
+- Mulai dengan `get_canvas()` untuk melihat format, daftar slide, revisi dan slide aktif.
+- `create_slide`, `duplicate_slide`, dan `delete_slide` menerima slide dan revision. Tambah dan salin menyisipkan sesudah nomor tersebut. Gunakan daftar baru setelah setiap perubahan.
+- `add_layer` menerima slide, revision, kind (text, rect, circle), text dan color opsional. Gunakan edit_slide untuk mengatur posisi.
+- `delete_layer` dan `reorder_layer` menerima slide, revision dan layer. Tambahkan to untuk posisi tujuan dari belakang ke depan, mulai dari nol.
+- `undo()` dan `redo()` berlaku untuk perubahan terakhir pada format aktif, termasuk perubahan manual.
+
+- inspect_slide(slide) mengembalikan revision dan layers untuk slide aktif bernomor mulai dari 1. Indeks layer mulai dari nol. Periksa ulang setelah perubahan manual, pengurutan ulang atau pergantian format.
 - focus_slide(slide) memusatkan tampilan.
 - edit_slide(slide, revision, changes, background) menerima satu daftar perubahan per slide. Warna berupa #RRGGBB. Setiap indeks hanya boleh muncul sekali. x dan y mengikuti origin layer. scale relatif terhadap ukuran saat ini. Contoh perubahan untuk layer 3 bila berupa teks adalah `[{"layer":3,"text":"Mulai di sini","center_x":true,"color":"#041c43"}]`. Gunakan daftar kosong untuk latar saja. Jika timeout, cek ulang sebelum mengirim lagi.
 - render_slide(slide, full_size) mengirim PNG ke klien sebagai konten gambar. Lebar default 540 px. Gunakan true untuk 1080 px.

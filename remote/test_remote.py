@@ -24,7 +24,7 @@ async def main():
             r,w,sid = await stack.enter_async_context(streamablehttp_client(url,headers=headers,terminate_on_close=False))
             client = await stack.enter_async_context(ClientSession(r,w))
             await client.initialize()
-            assert len((await client.list_tools()).tools)==4
+            assert len((await client.list_tools()).tools)==13
             request = {'id':1,'jsonrpc':'2.0','method':'initialize'}
             assert (await http.post(url,headers=headers,json=request)).status_code==409
             return page,client,{**headers,'Mcp-Session-Id':sid()}
@@ -40,6 +40,26 @@ async def main():
         assert (await a.call_tool('edit_slide',args)).isError
         assert (await inspect(a))['background']=='#abcdfe'
         assert (await inspect(b))==other
+        async def invoke(name, **args):
+            result = await a.call_tool(name,args)
+            assert not result.isError, result.content
+            return json.loads(result.content[0].text)
+        canvas = await invoke('get_canvas')
+        assert len(canvas['slides']) == 6
+        canvas = await invoke('create_slide',slide=6,revision=canvas['slides'][-1]['revision'])
+        assert len(canvas['slides']) == 7
+        info = await invoke('add_layer',slide=7,revision=canvas['slides'][-1]['revision'],kind='text',text='Tes')
+        info = await invoke('add_layer',slide=7,revision=info['revision'],kind='circle')
+        info = await invoke('reorder_layer',slide=7,revision=info['revision'],layer=1,to=0)
+        assert info['layers'][0]['type']=='circle'
+        info = await invoke('delete_layer',slide=7,revision=info['revision'],layer=0)
+        assert info['layers'][0]['text']=='Tes'
+        canvas = await invoke('duplicate_slide',slide=7,revision=info['revision'])
+        assert len(canvas['slides'])==8
+        canvas = await invoke('delete_slide',slide=8,revision=canvas['slides'][-1]['revision'])
+        assert len(canvas['slides'])==7
+        assert len((await invoke('undo'))['slides'])==8
+        assert len((await invoke('redo'))['slides'])==7
         assert not (await a.call_tool('focus_slide',{'slide':1})).isError
         assert (await a.call_tool('render_slide',{'slide':1})).content[0].data.startswith('iVBOR')
         assert (await http.delete(url,headers={**ha,'Mcp-Session-Id':hb['Mcp-Session-Id']})).status_code==404
