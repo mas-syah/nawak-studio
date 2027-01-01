@@ -1,4 +1,4 @@
-import asyncio, json, httpx
+import asyncio, json, httpx, os, tomllib
 from playwright.async_api import async_playwright
 from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
@@ -7,27 +7,51 @@ from contextlib import AsyncExitStack
 async def main():
     async with async_playwright() as pw, AsyncExitStack() as stack:
         browser = await pw.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox'])
-        url = 'http://127.0.0.1:8787/mcp'
+        url = os.getenv('STUDIO_MCP','http://127.0.0.1:8787/mcp')
+        site = os.getenv('STUDIO_URL','http://127.0.0.1:8098')
         http = await stack.enter_async_context(httpx.AsyncClient())
+        async def setup(page,name):
+            await page.locator('header button').filter(has_text='MCP').click()
+            panel=page.locator('[data-mcp]')
+            if url.startswith('http://'):
+                await page.locator('#agentSettings summary').click()
+                await page.fill('#agentServer',url)
+            await panel.locator('.agent').filter(has_text=name).get_by_text('Hubungkan',exact=True).click()
+            await panel.get_by_text('Izinkan akses',exact=True).click()
+            await panel.get_by_text('Siap · menunggu agen',exact=True).first.wait_for()
+            await panel.get_by_text('Salin konfigurasi',exact=True).click()
+            await page.wait_for_function('window.testConfig')
+            cfg=await page.evaluate('window.testConfig')
+            await page.evaluate('window.testConfig=null')
+            if name=='Codex':
+                entry=tomllib.loads(cfg)['mcp_servers']['nawak']
+                assert entry['url']==url
+                token=entry['http_headers']['Authorization']
+            else:
+                entry=json.loads(cfg)['mcpServers']['nawak']
+                assert entry['serverUrl']==url
+                token=entry['headers']['Authorization']
+            await page.click('#agentClose')
+            return token.removeprefix('Bearer ')
         async def connect():
             page = await browser.new_page()
-            page.set_default_timeout(5000)
+            page.set_default_timeout(12000)
             page.on('pageerror', lambda err: print(err))
-            await page.goto('http://127.0.0.1:8098')
-            await page.get_by_text('Hubungkan MCP', exact=True).click()
-            await page.locator('dialog[data-mcp] input').first.fill(url)
-            await page.locator('dialog .primary').click()
-            await page.wait_for_function("document.querySelector('dialog input[type=password]').value.length>0")
-            token = await page.locator('dialog input[type=password]').input_value()
-            await page.locator('dialog').get_by_text('Tutup').click()
+            page.on('dialog',lambda dialog:dialog.accept())
+            await page.add_init_script("Object.defineProperty(navigator,'clipboard',{value:{writeText:async v=>{window.testConfig=v}}})")
+            await page.add_init_script("""window.WebSocket=class extends WebSocket{
+                constructor(...args){super(...args);window.testLink=this}
+            }""")
+            await page.goto(site)
+            token=await setup(page,'Codex')
             headers = {'Authorization':'Bearer '+token}
             r,w,sid = await stack.enter_async_context(streamablehttp_client(url,headers=headers,terminate_on_close=False))
             client = await stack.enter_async_context(ClientSession(r,w))
             await client.initialize()
             assert len((await client.list_tools()).tools)==23
             request = {'id':1,'jsonrpc':'2.0','method':'initialize'}
-            assert (await http.post(url,headers=headers,json=request)).status_code==409
-            return page,client,{**headers,'Mcp-Session-Id':sid()}
+            assert (await http.post(url,headers=headers,json=request)).status_code==200
+            return page,client,headers
         page,a,ha = await connect()
         second,b,hb = await connect()
         async def inspect(client):
@@ -83,13 +107,14 @@ async def main():
         assert len((await invoke('redo'))['slides'])==7
         assert not (await a.call_tool('focus_slide',{'slide':1})).isError
         assert (await a.call_tool('render_slide',{'slide':1})).content[0].data.startswith('iVBOR')
-        assert (await http.delete(url,headers={**ha,'Mcp-Session-Id':hb['Mcp-Session-Id']})).status_code==404
-        await page.get_by_text('MCP · Aktif').click()
-        await page.get_by_text('Agen 2',exact=True).click()
-        await page.locator('dialog .primary').click()
-        await page.wait_for_function("document.querySelector('dialog input[type=password]').value.length>0")
-        extra = await page.locator('dialog input[type=password]').input_value()
-        await page.locator('dialog').get_by_text('Tutup').click()
+        await page.reload()
+        await page.locator('[data-mcp] small').filter(has_text='Siap · menunggu agen').wait_for(state='attached')
+        assert (await inspect(a))['background']=='#abcdfe'
+        await page.evaluate('window.brokenLink=window.testLink;window.testLink.close()')
+        await page.wait_for_function('window.brokenLink!==window.testLink')
+        await page.locator('[data-mcp] small').filter(has_text='Siap · menunggu agen').wait_for(state='attached')
+        assert (await inspect(a))['background']=='#abcdfe'
+        extra=await setup(page,'Antigravity')
         r,w,sid = await stack.enter_async_context(streamablehttp_client(url,headers={'Authorization':'Bearer '+extra},terminate_on_close=False))
         other_agent = await stack.enter_async_context(ClientSession(r,w))
         await other_agent.initialize()
@@ -102,21 +127,39 @@ async def main():
         assert fresh['background']=='#202020'
         assert not (await other_agent.call_tool('edit_slide',dict(slide=1,revision=fresh['revision'],changes=[],background='#123456'))).isError
         assert (await inspect(a))['background']=='#123456'
+        async def denied(headers):
+            for _ in range(15):
+                if (await http.post(url,headers=headers,json={'jsonrpc':'2.0','id':1,'method':'ping'})).status_code==401:return
+                await asyncio.sleep(.2)
+            raise AssertionError('Access still active')
         await page.get_by_text('MCP · Aktif (2)').click()
-        await page.locator('dialog .primary').click()
-        await page.locator('dialog').get_by_text('Tutup').click()
+        await page.get_by_label('Kelola Antigravity').click()
+        await page.get_by_text('Cabut akses',exact=True).click()
+        await denied({'Authorization':'Bearer '+extra})
         assert (await inspect(a))['background']=='#123456'
-        await page.get_by_text('MCP · Aktif').click()
-        await page.locator('dialog .primary').click()
-        await asyncio.sleep(.2)
-        assert (await http.delete(url,headers=ha)).status_code==401
+        await page.get_by_label('Kelola Codex').click()
+        await page.get_by_text('Jeda',exact=True).click()
+        await denied(ha)
+        await page.get_by_text('Izinkan akses',exact=True).click()
+        await page.get_by_text('Siap · menunggu agen',exact=True).wait_for()
+        assert (await inspect(a))['background']=='#123456'
+        await page.get_by_text('Cabut akses',exact=True).click()
+        await denied(ha)
+        await page.reload()
+        await page.get_by_text('Hubungkan MCP',exact=True).wait_for()
+        await denied(ha)
         await second.click('#home')
         await second.click('#makeProject')
         await second.fill('#nameField','Proyek lain')
         await second.click('#acceptName')
         await second.wait_for_selector('#projectName:has-text("Proyek lain")')
         await asyncio.sleep(.5)
-        assert (await http.delete(url,headers=hb)).status_code==401
+        await denied(hb)
+        await second.locator('header button').filter(has_text='MCP').click()
+        await second.get_by_text('Izinkan',exact=True).click()
+        await second.get_by_text('Izinkan akses',exact=True).click()
+        await second.get_by_text('Siap · menunggu agen',exact=True).wait_for()
+        assert len((await inspect(b))['layers'])==0
         print('PASS')
 
 asyncio.run(main())

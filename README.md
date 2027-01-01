@@ -8,7 +8,7 @@ Coba edit karosel dan ekspor PNG langsung di browser tanpa instalasi. Draf tersi
 
 ## Kolaborasi agen · v2.5
 
-Pada live demo, klik **Hubungkan MCP**, pilih **Agen 1**, lalu ikuti [panduan Remote MCP](#remote-mcp-tanpa-instalasi-lokal). Ulangi di slot lain untuk menghubungkan hingga empat klien ke tab yang sama. Setiap agen memakai token berbeda. Pilih slot untuk memutus satu koneksi. Tutup tab atau buka proyek lain untuk memutus semuanya. Server Python lokal tetap memakai sesi tunggal.
+Ikuti [panduan Remote MCP](#remote-mcp-tanpa-instalasi-lokal) untuk menghubungkan hingga empat agen dalam satu tab. Setiap agen memakai token berbeda. Server Python lokal tetap memakai sesi tunggal.
 
 Panel menampilkan aktivitas terbaru. Perintah agen diproses bergiliran. Jika revisi slide sudah berubah, baca ulang sebelum mengedit. Setiap agen remote harus memanggil get_brand_kit sebelum memperbarui pengaturan. Agen remote hanya bisa membatalkan perubahan terakhirnya sendiri saat masih berada di puncak riwayat. Semua agen yang terhubung dapat membaca seluruh format aktif dan memakai aset proyek. Gunakan agen yang dipercaya.
 
@@ -56,13 +56,24 @@ Untuk uji dashboard, jalankan `python -m http.server 8129 --bind 127.0.0.1` dari
 
 ## Remote MCP tanpa instalasi lokal
 
-1. Buka [live demo](https://mas-syah.github.io/nawak-studio/) dan klik **Hubungkan MCP**.
-2. Periksa domain Worker. Alamat bawaan adalah `https://nawak-studio.syahrul-munir-4.workers.dev`. Gunakan hanya server yang kamu percaya. Klik **Izinkan & hubungkan**.
-3. Di klien MCP yang mendukung Streamable HTTP, tambahkan URL MCP yang muncul. Masukkan token ke kolom Bearer token atau gunakan header `Authorization: Bearer <token>`. Jangan kirim token ke chat atau GitHub.
-4. Mulai koneksi dalam 5 menit. Satu token berlaku untuk satu inisialisasi. Biarkan tab terbuka. Coba minta agen “Periksa slide 1 lalu tampilkan pratinjaunya.” Untuk koneksi baru, buat token baru.
-5. Klik **MCP · Aktif → Putus MCP** untuk mencabut akses. Sesi berakhir setelah satu jam atau saat tab ditutup.
+### Setup sekali · v2.6
 
-Contoh konfigurasi Codex di `~/.codex/config.toml` jika memakai Worker bawaan. Atur variabel lingkungan `NAWAK_TOKEN` dengan token sesi sebelum menjalankan Codex.
+1. Buka [live demo](https://mas-syah.github.io/nawak-studio/) dan pilih **Hubungkan MCP**.
+2. Pilih **Hubungkan** di baris Codex, Antigravity, Claude atau Cursor. Gunakan **Tambah agen lain** untuk klien lain. Pilih **Izinkan akses** untuk proyek ini.
+3. Setelah status **Siap**, klik **Salin konfigurasi**. Tempel blok TOML ke konfigurasi pribadi Codex, atau gabungkan entri `nawak` di `mcpServers` untuk klien JSON. Jangan menimpa entri lain. Untuk klien dengan formulir Streamable HTTP, pilih **Salin URL** dan **Salin token**.
+4. Muat ulang klien MCP. Minta agen membaca `get_canvas`. Buka editor lebih dulu, lalu biarkan tab terbuka selama bekerja.
+
+![Dialog Connect AI Agent](docs/connect-agent.png)
+
+**Izin dan koneksi ulang**
+
+- Token lama dari v2.5 perlu diganti sekali. Koneksi baru tidak memerlukan token baru setiap jam, setelah reload, atau setelah klien dimulai ulang. Jika klien dimulai saat editor tertutup, buka proyek lalu lakukan reconnect di klien.
+- Editor menyimpan izin di IndexedDB pada profil browser ini, terpisah dari JSON proyek. Saat editor dibuka, hanya agen yang diizinkan untuk proyek tersebut yang tersambung otomatis. Pindah proyek menghentikan koneksi. Klik **Izinkan** untuk memindahkan izin ke proyek lain dengan konfigurasi yang sama. Impor JSON menjeda akses.
+- Klik **•••** pada agen lalu **Jeda** untuk berhenti sementara. Pilih **Cabut akses** untuk menghapus pasangan dan menonaktifkan token lama. Menghapus data situs atau berganti profil browser memerlukan setup baru.
+- Konfigurasi hasil salin berisi token rahasia jangka panjang. Simpan di file privat, jangan masukkan ke chat, Git atau folder bersama. Gunakan hanya browser dan Worker tepercaya. Untuk hosting sendiri, pilih **Pengaturan lanjutan** sebelum menghubungkan agen. Koneksi yang sudah dibuat tetap memakai Worker asal.
+- Worker hanya menerima perintah saat editor terhubung. MCP memakai Streamable HTTP tanpa ID sesi dengan autentikasi Bearer pada setiap permintaan. Status **Terhubung** menandakan agen sudah menghubungi editor sejak koneksi terakhir.
+
+Untuk menyimpan token di variabel lingkungan, gunakan contoh Codex berikut di `~/.codex/config.toml` lalu isi `NAWAK_TOKEN` dari **Salin token**.
 
 ```toml
 [mcp_servers.nawak_remote]
@@ -74,7 +85,7 @@ Draf tetap disimpan di browser. Agen dapat membaca, mengubah dan mengekspor semu
 
 ### Hosting Worker sendiri
 
-[Deploy to Cloudflare](https://deploy.workers.cloudflare.com/?url=https://github.com/mas-syah/nawak-studio) atau jalankan `npx wrangler@4 login` lalu `npx wrangler@4 deploy` dari root repo. Masukkan URL Worker ke editor. Untuk fork Pages, sesuaikan `EDITOR_ORIGIN` di wrangler.toml dengan origin situs (tanpa path). Origin memfilter browser, bukan autentikasi pengguna. Untuk layanan publik berskala besar, batasi laju permintaan ke /editor di Cloudflare.
+[Deploy to Cloudflare](https://deploy.workers.cloudflare.com/?url=https://github.com/mas-syah/nawak-studio) atau jalankan `npx wrangler@4 login` lalu `npx wrangler@4 deploy` dari root repo. Masukkan URL Worker ke editor. Untuk fork Pages, sesuaikan `EDITOR_ORIGIN` di wrangler.toml dengan origin situs (tanpa path). Origin memfilter browser, bukan autentikasi pengguna. Untuk layanan publik berskala besar, batasi laju permintaan ke /editor/* di Cloudflare.
 
 Uji integrasi dari root repo di tiga terminal dengan Chromium di /usr/bin/chromium serta paket Python playwright dan mcp.
 

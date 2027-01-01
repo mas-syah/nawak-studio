@@ -459,6 +459,7 @@ function drawProjects(){
     del.onclick=async()=>{
       if(!confirm('Hapus permanen proyek “'+item.name+'” dari browser ini?'))return
       try{
+        await window.forgetProjectAgents?.(item.id)
         await updateRecord(item,(store)=>{store.delete(item.id);store.delete('meta:'+item.id)})
         await listProjects()
       }catch{deskError()}
@@ -809,7 +810,7 @@ function file(data,name){let u=URL.createObjectURL(new Blob([data]));download(u,
 function output(fmt){if(busy)return;c.discardActiveObject();let name='Nawak-'+H()+'-'+num(k)+'.'+fmt.toLowerCase();c.setDimensions({width:1080,height:H()});c.setZoom(1);try{if(fmt==='SVG'){let svg=c.toSVG();file(svg.replace('<defs>','<defs><style>'+document.querySelector('style').textContent.split('*{box')[0]+'</style>'),name)}else download(c.toDataURL({format:fmt==='PNG'?'png':'jpeg',quality:1}),name)}finally{layout()}}
 png.onclick=()=>output('PNG')
 save.onclick=()=>{c.discardActiveObject();file(JSON.stringify(pack()),activeProject.name.replace(/[^a-zA-Z0-9 _-]/g,'_')+'.json')}
-project.onchange=async()=>{try{let data=unpack(JSON.parse(await project.files[0].text()));if(!data.slides.every(v=>v.objects.every(validObject)))throw Error();if(!confirm('Ganti proyek aktif dengan file ini?'))return;if(busy)return;await window.disconnectProject?.();clearChat();readExtras(data);states=data.slides;split=data.split;offset=ratio.selectedIndex*split;k=0;histories.forEach(h=>h.past.length=h.future.length=0);await loadAll();persist()}catch{notify('File proyek tidak valid')}project.value=''}
+project.onchange=async()=>{try{let data=unpack(JSON.parse(await project.files[0].text()));if(!data.slides.every(v=>v.objects.every(validObject)))throw Error();if(!confirm('Ganti proyek aktif dengan file ini?'))return;if(busy)return;await window.disconnectProject?.(true);clearChat();readExtras(data);states=data.slides;split=data.split;offset=ratio.selectedIndex*split;k=0;histories.forEach(h=>h.past.length=h.future.length=0);await loadAll();persist()}catch{notify('File proyek tidak valid')}project.value=''}
 onkeydown=e=>{if(desk.open||busy||obj()?.isEditing||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;let a=e.key.toLowerCase(),ctrl=e.metaKey||e.ctrlKey
 if(ctrl&&a==='g'){e.preventDefault();arrangeSelection(e.shiftKey?'ungroup_layers':'group_layers');return}
 if(ctrl){if(!['z','y','s','c','v','d'].includes(a))return;e.preventDefault();if(a==='s')save.click();if(a==='z'||a==='y')(a==='y'||e.shiftKey?forward:back).click();if(a==='c')clip=obj();if(a==='v'&&clip)duplicate(clip);if(a==='d')duplicate();return}
@@ -1118,11 +1119,11 @@ $('applyAI').onclick=async()=>{
   discardAI()
 }
 
-init()
+const editorReady=init()
 if(location.hostname.endsWith(".github.io")||location.origin==="http://127.0.0.1:8098"){
   const script=document.createElement("script")
-  script.src="./remote/client.js?v=25"
-  script.onload=()=>{const b=document.createElement("script");b.dataset.remote="";b.src="./bridge.js?v=25";document.head.append(b)}
+  script.src="./remote/client.js?v=26"
+  script.onload=()=>{const b=document.createElement("script");b.dataset.remote="";b.src="./bridge.js?v=26";document.head.append(b)}
   document.head.append(script)
 }
 </script></html><!--Copyright (c) 2008-2015 Printio (Juriy Zaytsev, Maxim Chernyak)

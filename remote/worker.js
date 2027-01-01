@@ -62,56 +62,71 @@ export default {
     const path=new URL(req.url).pathname
     const origin=req.headers.get('Origin')
     if(origin && origin!==env.EDITOR_ORIGIN) return response(403)
-    if(path==='/editor' && origin===env.EDITOR_ORIGIN && req.headers.get('Upgrade')==='websocket')
-      return env.ROOMS.get(env.ROOMS.newUniqueId()).fetch(req)
+    const editor=/^\/editor\/([a-f0-9]{64})$/.exec(path)
+    if(editor && origin===env.EDITOR_ORIGIN && req.headers.get('Upgrade')==='websocket')
+      return env.ROOMS.get(env.ROOMS.idFromName(editor[1])).fetch(req)
     if(path!=='/mcp') return response(404)
-    if(!['POST','DELETE'].includes(req.method))
-      return new Response(null,{status:405,headers:{Allow:'POST, DELETE'}})
-    const match=/^Bearer ([a-f0-9]{64})\.[a-f0-9]{32}$/.exec(req.headers.get('Authorization'))
+    if(req.method!=='POST')
+      return new Response(null,{status:405,headers:{Allow:'POST'}})
+    const match=/^Bearer ([a-f0-9]{64})\.[a-f0-9]{64}$/.exec(req.headers.get('Authorization'))
     if(!match) return response(401)
-    let id
-    try { id=env.ROOMS.idFromString(match[1]) } catch { return response(401) }
-    return env.ROOMS.get(id).fetch(req)
+    return env.ROOMS.get(env.ROOMS.idFromName(match[1])).fetch(req)
   }
 }
 
+async function digest(value){
+  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))
+  return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')
+}
+
+// The public room ID commits to a browser-only owner secret. The agent's
+// separate credential cannot be used to attach or replace an editor.
 export class Room {
-  constructor(state){ this.id=state.id.toString() }
-  stop(){
-    this.auth=null
-    this.pending?.({error:'Editor disconnected'})
-    clearTimeout(this.timer)
-    this.socket?.close(1000,'Disconnected')
+  stop(ws){
+    if(this.socket===ws){
+      this.socket=null
+      this.auth=null
+      this.pending?.({error:'Editor disconnected'})
+    }
+    if(ws.readyState!==3)ws.close(1000,'Disconnected')
   }
-  connect(){
+  connect(room){
     const [client,ws]=Object.values(new WebSocketPair())
-    this.socket=ws
     ws.accept()
-    const token=this.id+'.'+key()
-    this.auth='Bearer '+token
-    this.expires=Date.now()+300000
-    this.timer=setTimeout(()=>this.stop(),300000)
-    ws.addEventListener('close',()=>this.stop())
-    ws.addEventListener('error',()=>this.stop())
-    ws.addEventListener('message',e=>{
-      try {
+    let started=false
+    const deadline=setTimeout(()=>this.stop(ws),10000)
+    const close=()=>{clearTimeout(deadline);this.stop(ws)}
+    ws.addEventListener('close',close)
+    ws.addEventListener('error',close)
+    ws.addEventListener('message',async e=>{
+      try{
         const msg=JSON.parse(e.data)
-        if(msg.id===this.job) this.pending?.(msg)
-      } catch { this.stop() }
+        if(!started){
+          started=true
+          if(!/^[a-f0-9]{64}$/.test(msg.owner)||await digest(msg.owner)!==room)return close()
+          const secret=await digest('nawak-agent:'+msg.owner)
+          if(ws.readyState!==1)return close()
+          clearTimeout(deadline)
+          if(this.socket)this.stop(this.socket)
+          this.socket=ws
+          this.auth='Bearer '+room+'.'+secret
+          ws.send(JSON.stringify({ready:true}))
+          return
+        }
+        if(this.socket!==ws)return close()
+        if(msg.ping)return ws.send(JSON.stringify({pong:true}))
+        if(msg.id===this.job)this.pending?.(msg)
+      }catch{close()}
     })
-    ws.send(JSON.stringify({token}))
     return new Response(null,{status:101,webSocket:client})
   }
   async fetch(req){
-    if(new URL(req.url).pathname==='/editor') return this.connect()
-    const session=req.headers.get('Mcp-Session-Id')
-    const authorized=()=>this.auth && req.headers.get('Authorization')===this.auth && Date.now()<this.expires
-    if(!authorized()) return response(401)
-    if(req.method==='DELETE'){
-      if(!this.session || this.session!==session) return response(404)
-      this.stop()
-      return response(204)
-    }
+    const path=new URL(req.url).pathname
+    if(path.startsWith('/editor/'))return this.connect(path.slice(8))
+    const ws=this.socket
+    const authorized=()=>ws && ws===this.socket && ws.readyState===1 &&
+      req.headers.get('Authorization')===this.auth
+    if(!authorized())return response(401)
     if(!req.headers.get('Content-Type')?.includes('application/json')) return response(415)
     if(Number(req.headers.get('Content-Length')??Infinity)>65536) return response(413)
     let body
@@ -122,17 +137,12 @@ export class Room {
     const reply=(result,error,headers={})=>Response.json({jsonrpc:'2.0',id,result,error},
       {headers:{'Cache-Control':'no-store',...headers}})
     if(method==='initialize'){
-      if(this.session||session||id==null) return response(409)
+      if(id==null)return response(400)
       const version=params?.protocolVersion
-      this.session=key()
-      this.expires=Date.now()+3600000
-      clearTimeout(this.timer)
-      this.timer=setTimeout(()=>this.stop(),3600000)
-      this.socket.send(JSON.stringify({paired:true}))
+      ws.send(JSON.stringify({paired:true}))
       return reply({protocolVersion:['2025-03-26','2025-06-18','2025-11-25'].includes(version)?version:'2025-11-25',
-        capabilities:{tools:{}},serverInfo:{name:'nawak-studio',version:'2.5.0'}},undefined,{'Mcp-Session-Id':this.session})
+        capabilities:{tools:{}},serverInfo:{name:'nawak-studio',version:'2.6.0'}})
     }
-    if(!this.session||session!==this.session) return response(404)
     if(id==null) return response(202)
     if(method==='ping') return reply({})
     if(method==='tools/list') return reply({tools})
@@ -144,10 +154,10 @@ export class Room {
     const op={inspect_slide:'read',focus_slide:'focus',render_slide:'png',edit_slide:'edit'}[spec.name]??spec.name
     this.job=key()
     const result=await new Promise(resolve=>{
-      const timeout=setTimeout(()=>this.stop(),15000)
+      const timeout=setTimeout(()=>this.stop(ws),15000)
       this.pending=msg=>{clearTimeout(timeout);this.pending=null;resolve(msg)}
       try { this.socket.send(JSON.stringify({...args,id:this.job,op,full:args.full_size,background:args.background??null})) }
-      catch { this.stop() }
+      catch { this.stop(ws) }
     })
     if(result.error) return fail(result.error)
     return reply({content:[op==='png'?{type:'image',mimeType:'image/png',data:result.value}:
