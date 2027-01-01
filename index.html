@@ -56,7 +56,27 @@ function fitAll(){z=Math.min((W()-50)/6980,(Y()-140)/H());z=Math.max(.03,z);x=(W
 function focusSlide(){z=Math.max(.06,Math.min((W()-60)/1080,(Y()-170)/H()));x=W()/2-(k*1180+540)*z;y=(Y()-H()*z)/2-5;layout()}
 function scale(f,u=W()/2,v=Y()/2){let q=Math.max(.025,Math.min(2,z*f))/z;x=u+(x-u)*q;y=v+(y-v)*q;z*=q;layout()}
 zoom.onclick=all.onclick=fitAll;focusOne.onclick=focusSlide;plus.onclick=()=>scale(1.25);minus.onclick=()=>scale(.8)
-stage.onwheel=e=>{e.preventDefault();let r=stage.getBoundingClientRect();if(e.shiftKey||(!e.ctrlKey&&e.deltaX)){x-=e.deltaX||e.deltaY;y-=e.shiftKey?0:e.deltaY;layout()}else scale(Math.exp(-e.deltaY*.002),e.clientX-r.left,e.clientY-r.top)}
+function zoomAt(e,factor){
+  const r=stage.getBoundingClientRect()
+  scale(factor,e.clientX-r.left,e.clientY-r.top)
+}
+stage.onwheel=e=>{
+  e.preventDefault()
+  const unit=e.deltaMode===1?16:e.deltaMode===2?Y():1
+  const dx=e.deltaX*unit,dy=e.deltaY*unit
+  if(e.ctrlKey||e.metaKey)return zoomAt(e,Math.exp(-dy*.002))
+  if(e.shiftKey)x-=dx||dy
+  else{x-=dx;y-=dy}
+  layout()
+}
+// Safari sends cumulative gesture scales for trackpad pinch.
+let pinchScale=1
+stage.addEventListener('gesturestart',e=>{e.preventDefault();pinchScale=1})
+stage.addEventListener('gesturechange',e=>{
+  e.preventDefault()
+  if(e.scale>0){zoomAt(e,e.scale/pinchScale);pinchScale=e.scale}
+})
+stage.addEventListener('gestureend',e=>e.preventDefault())
 function mode(p){pan=p;hand.classList.toggle('active',p);pointer.classList.toggle('active',!p);stage.classList.toggle('hand',p||space)}
 hand.onclick=()=>mode(true);pointer.onclick=()=>mode(false)
 stage.addEventListener('pointerdown',e=>{if(e.target.closest('button,footer,.tools'))return;if(space||pan||e.button===1||e.target===stage){drag=[e.clientX-x,e.clientY-y];stage.setPointerCapture(e.pointerId);e.preventDefault()}},true)
