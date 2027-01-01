@@ -4,6 +4,74 @@
 
 Editor karosel lokal dengan enam slide untuk tiap format. Agen berbicara lewat MCP stdio ke server Python. Tab editor mengambil perintah lewat HTTP lokal dan menjalankannya di kanvas Fabric.js. Hasil edit masuk ke riwayat Urungkan dan penyimpanan lokal editor. Tidak diperlukan akun Figma atau kunci API untuk server ini. Klien dan model AI dipilih terpisah.
 
+## Instalasi otomatis dengan Google Antigravity
+
+Klik ikon **Copy** di kanan atas blok berikut. Tempel seluruh prompt ke Agent Google Antigravity di komputer tempat kamu akan membuka editor. Gunakan mode yang mengizinkan agen menjalankan terminal dan mengedit file.
+
+```text
+Instal dan konfigurasikan Nawak Studio MCP di komputer saya agar
+Google Antigravity bisa membaca dan mengedit desain secara langsung.
+Kerjakan instalasi sampai tahap pengujian, jangan hanya memberi tutorial.
+
+Repositori resmi proyek ini
+https://github.com/mas-syah/nawak-studio
+
+1. Siapkan lingkungan
+- Deteksi sistem operasi, Git, dan Python 3.11 atau 3.12.
+- Clone repositori ke folder permanen. Jika sudah ada, cek remote
+  dan perubahan lokal. Pertahankan pekerjaan saya saat memperbarui.
+- Baca README.md, ANTIGRAVITY.md, requirements.txt, setup_nawak.py,
+  server.py, dan bridge.js. Tinjau skrip sebelum menjalankannya.
+- Dari folder proyek, jalankan setup_nawak.py dengan Python yang
+  sesuai. Pastikan .venv, dependensi, dan nawak-config.json tersedia.
+
+2. Konfigurasikan MCP
+- Temukan file konfigurasi MCP aktif untuk versi Antigravity saya.
+  Cadangkan file itu sebelum mengeditnya. Jangan tampilkan rahasia.
+- Gabungkan entri mcpServers.nawak dari nawak-config.json ke konfigurasi
+  aktif tanpa menghapus server lain. Gunakan transport stdio.
+- Pastikan command adalah path absolut Python di .venv dan args
+  berisi path absolut server.py. Validasi JSON dan kedua path.
+- Muat ulang konfigurasi atau restart server nawak melalui Antigravity.
+  Jangan jalankan instance kedua atau hentikan proses lain di port 4317.
+
+3. Hubungkan editor
+- Buka http://127.0.0.1:4317/ di browser pada komputer yang sama.
+- Pastikan editor dimuat. Klik Hubungkan MCP dan minta saya menyetujui
+  akses jika diperlukan. Tunggu hingga tombol Putus MCP terlihat.
+- Pertahankan akses lokal. Jangan mengekspos port ke internet atau
+  mengubah pengaturan keamanan sistem.
+
+4. Uji melalui MCP di Antigravity
+- Pastikan inspect_slide, focus_slide, render_slide, dan edit_slide
+  tersedia. Gunakan inspect_slide pada slide 1 untuk membaca layer.
+- Jalankan focus_slide dan render_slide untuk memeriksa sampul.
+- Hanya pada proyek demo yang aman diubah, uji edit_slide dengan
+  revision terbaru. Render hasilnya, batalkan perubahan, lalu periksa
+  kembali. Jika yang terbuka adalah proyek saya, lewati uji tulis dan
+  laporkan bahwa uji tersebut belum dilakukan.
+
+5. Gunakan MCP untuk permintaan desain berikutnya
+- Periksa slide dan identifikasi layer berdasarkan isi dan properti.
+- Gunakan revision terbaru dan gabungkan revisi terkait dalam satu
+  edit_slide. Pertahankan elemen lain. Render hasil untuk menilai
+  komposisi, jarak, posisi, keterbacaan, dan konsistensi visual.
+- Jangan mengubah kode editor untuk revisi desain biasa.
+
+6. Verifikasi dan laporkan
+- Jika gagal, periksa Python, dependensi, path, JSON, log server,
+  port, koneksi browser, dan daftar alat. Perbaiki masalah yang
+  bisa ditangani dengan aman. Jika saya perlu bertindak, jelaskan
+  langkah spesifiknya dan lanjutkan setelah saya selesai.
+- Laporkan lokasi instalasi dan konfigurasi, versi Python, status
+  dependensi, server dan editor, hasil uji tiap alat, URL editor,
+  serta cara menyambungkan ulang setelah komputer dinyalakan kembali.
+- Nyatakan koneksi berhasil hanya setelah Antigravity menerima
+  respons MCP dari editor. Bedakan hasil teruji dan yang belum diuji.
+```
+
+Jika agen tidak punya akses ke pengaturan MCP, ikuti [panduan instalasi manual](ANTIGRAVITY.md).
+
 ## Memulai dengan Codex CLI
 
 Gunakan Python 3.11 atau 3.12 dan Codex CLI di komputer yang sama dengan browser. Ekstrak ZIP, masuk ke folder hasil ekstraksi, lalu jalankan di macOS atau Linux.
